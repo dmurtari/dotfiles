@@ -1,4 +1,8 @@
 syntax on
+
+let g:loaded_netrw = 1
+let g:loaded_netrwPlugin = 1
+
 set termguicolors
 set expandtab
 set smartindent
@@ -31,6 +35,10 @@ Plug 'itchyny/lightline.vim'
 Plug 'tpope/vim-fugitive'
 " gitsigns
 Plug 'lewis6991/gitsigns.nvim'
+" nvim-tree icon
+Plug 'nvim-tree/nvim-web-devicons' " optional
+" nvim-tree
+Plug 'nvim-tree/nvim-tree.lua'
 call plug#end()
 
 colorscheme catppuccin-mocha
