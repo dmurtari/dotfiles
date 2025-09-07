@@ -39,6 +39,8 @@ Plug 'lewis6991/gitsigns.nvim'
 Plug 'nvim-tree/nvim-web-devicons' " optional
 " nvim-tree
 Plug 'nvim-tree/nvim-tree.lua'
+"lspconfig
+Plug 'neovim/nvim-lspconfig'
 call plug#end()
 
 colorscheme catppuccin-mocha
