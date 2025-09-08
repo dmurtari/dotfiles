@@ -30,3 +30,5 @@ set fish_cursor_visual      block
 fnm env --use-on-cd | source
 
 source "$HOME/.cargo/env.fish" 
+
+pyenv init - fish | source
