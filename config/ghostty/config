@@ -1,0 +1,4 @@
+theme = catpuccin-mocha.conf
+command = /opt/homebrew/bin/fish --login --interactive
+cursor-style = block
+shell-integration-features = no-cursor
