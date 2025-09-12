@@ -21,5 +21,3 @@ vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.updatetime = 250
 vim.o.completeopt = 'menuone,noselect'
-
-
