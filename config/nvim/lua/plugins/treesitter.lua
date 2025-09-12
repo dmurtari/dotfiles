@@ -4,12 +4,7 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     build = ":TSUpdate",
     config = function()
-      local status_ok, treesitter = pcall(require, 'nvim-treesitter')
-      if not status_ok then
-        return
-      end
-
-      treesitter.setup {
+      require('nvim-treesitter').setup {
         ensure_installed = { "lua", "vim", "vimdoc", "query" },
         sync_install = false,
         auto_install = true,
