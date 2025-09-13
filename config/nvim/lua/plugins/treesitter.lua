@@ -1,11 +1,15 @@
 return {
   {
     'nvim-treesitter/nvim-treesitter',
-    event = { "BufReadPre", "BufNewFile" },
-    build = ":TSUpdate",
+    lazy = false,
+    branch = 'main',
+    build = ':TSUpdate',
+    dependencies = {
+      'nvim-treesitter/nvim-treesitter-textobjects',
+    },
     config = function()
       require('nvim-treesitter').setup {
-        ensure_installed = { "lua", "vim", "vimdoc", "query" },
+        ensure_installed = { 'lua', 'vim', 'vimdoc', 'query', 'python', 'javascript', 'typescript', 'yaml' },
         sync_install = false,
         auto_install = true,
         highlight = {
@@ -68,10 +72,5 @@ return {
         },
       }
     end,
-  },
-  {
-    'nvim-treesitter/nvim-treesitter-textobjects',
-    event = { "BufReadPre", "BufNewFile" },
-    dependencies = { 'nvim-treesitter/nvim-treesitter' },
   },
 }
