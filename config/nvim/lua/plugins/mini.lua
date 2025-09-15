@@ -14,4 +14,12 @@ return {
 		version = false,
 		opts = {},
 	},
+	{
+		"nvim-mini/mini.pick",
+		version = false,
+		opts = {},
+		config = function()
+			vim.ui.select = require("mini.pick").ui_select
+		end,
+	},
 }
