@@ -1,4 +1,5 @@
-local vue_language_server_path = vim.fn.stdpath('data') .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
+local vue_language_server_path = vim.fn.stdpath('data') ..
+"/mason/packages/vue-language-server/node_modules/@vue/language-server"
 local tsserver_filetypes = { 'typescript', 'javascript', 'vue' }
 local vue_plugin = {
   name = '@vue/typescript-plugin',
@@ -6,6 +7,7 @@ local vue_plugin = {
   languages = { 'vue' },
   configNamespace = 'typescript',
 }
+
 local vtsls_config = {
   settings = {
     vtsls = {
@@ -30,12 +32,15 @@ local ts_ls_config = {
 
 local vue_ls_config = {}
 
-function on_attach()
+local function on_attach(args)
   local bufmap = function(mode, lhs, rhs)
-    local opts = {buffer = true}
+    local opts = { buffer = true }
     vim.keymap.set(mode, lhs, rhs, opts)
   end
 
+  -- local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+  -- require("lsp-format").on_attach(client, args.buf)
+  
   bufmap('n', 'gh', '<cmd>lua vim.lsp.buf.hover()<cr>')
   bufmap('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<cr>')
   bufmap('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<cr>')
@@ -44,7 +49,7 @@ function on_attach()
   bufmap('n', 'gA', '<cmd>lua vim.lsp.buf.references()<cr>')
   bufmap('n', 'gs', '<cmd>lua vim.lsp.buf.signature_help()<cr>')
   bufmap('n', 'cd', '<cmd>lua vim.lsp.buf.rename()<cr>')
-  bufmap({'n', 'x'}, '<F4>', '<cmd>lua vim.lsp.buf.format({async = true})<cr>')
+  -- bufmap({ 'n', 'x' }, '<leader>FF', '<cmd>lua vim.lsp.buf.format({async = true})<cr>')
   bufmap('n', 'g.', '<cmd>lua vim.lsp.buf.code_action()<cr>')
   bufmap('n', 'gl', '<cmd>lua vim.diagnostic.open_float()<cr>')
   bufmap('n', 'g[', '<cmd>lua vim.diagnostic.goto_prev()<cr>')
@@ -61,27 +66,31 @@ return {
       }
     },
     dependencies = {
-        { "mason-org/mason.nvim", opts = {} },
-        "neovim/nvim-lspconfig",
+      { "mason-org/mason.nvim", opts = {} },
+      "neovim/nvim-lspconfig",
     },
-    config = function ()
+    config = function()
       vim.api.nvim_create_autocmd('LspAttach', {
         group = group,
         desc = 'LSP actions',
-       callback = on_attach
+        callback = on_attach
       })
     end
   },
   {
     "neovim/nvim-lspconfig",
-    config = function ()
+    config = function()
       vim.lsp.config('vtsls', vtsls_config)
       vim.lsp.config('vue_ls', vue_ls_config)
       vim.lsp.config('ts_ls', ts_ls_config)
       vim.lsp.enable({ 'vtsls', 'vue_ls' })
     end,
     keys = {
-      
+
     }
-  }
+  },
+  -- {
+  --   "lukas-reineke/lsp-format.nvim",
+  --   opts = {}
+  -- }
 }

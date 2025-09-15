@@ -1,9 +1,9 @@
 -- https://github.com/chrisgrieser/.config/blob/main/nvim/lua/plugin-specs/editing-support/treesitter-textobjects.lua
 
 local function select(textobj)
-	return function()
-		require("nvim-treesitter-textobjects.select").select_textobject(textobj, "textobjects")
-	end
+  return function()
+    require("nvim-treesitter-textobjects.select").select_textobject(textobj, "textobjects")
+  end
 end
 
 return {
@@ -13,40 +13,40 @@ return {
     branch = 'main',
     build = ":TSUpdate",
     init = function()
-        local parser_installed = {
-            "python",
-            "go",
-            "c",
-            "css",
-            "html",
-            "lua",
-            "vim",
-            "vimdoc",
-            "query",
-            "markdown_inline",
-            "markdown",
-            "vue",
-            "typescript",
-            "javascript",
-        }
+      local parser_installed = {
+        "python",
+        "go",
+        "c",
+        "css",
+        "html",
+        "lua",
+        "vim",
+        "vimdoc",
+        "query",
+        "markdown_inline",
+        "markdown",
+        "vue",
+        "typescript",
+        "javascript",
+      }
 
-        vim.defer_fn(function() require("nvim-treesitter").install(parser_installed) end, 300000)
-        require("nvim-treesitter").update()
+      vim.defer_fn(function() require("nvim-treesitter").install(parser_installed) end, 300000)
+      require("nvim-treesitter").update()
 
-        -- auto-start highlights & indentation
-        vim.api.nvim_create_autocmd("FileType", {
-            desc = "User: enable treesitter highlighting",
-            callback = function(ctx)
-                -- highlights
-                local hasStarted = pcall(vim.treesitter.start) -- errors for filetypes with no parser
+      -- auto-start highlights & indentation
+      vim.api.nvim_create_autocmd("FileType", {
+        desc = "User: enable treesitter highlighting",
+        callback = function(ctx)
+          -- highlights
+          local hasStarted = pcall(vim.treesitter.start)       -- errors for filetypes with no parser
 
-                -- indent
-                local noIndent = {}
-                if hasStarted and not vim.list_contains(noIndent, ctx.match) then
-                    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-                end
-            end,
-        })
+          -- indent
+          local noIndent = {}
+          if hasStarted and not vim.list_contains(noIndent, ctx.match) then
+            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
+      })
     end
   },
   {
@@ -62,7 +62,6 @@ return {
         include_surrounding_whitespace = false,
       },
     },
-    keys = { }
+    keys = {}
   },
 }
-

@@ -1,10 +1,10 @@
 local opt = vim.opt
 
 -- General
-opt.mouse = 'a'                               
-opt.clipboard = "unnamedplus"                
-opt.swapfile = false                         
-opt.shortmess:append "sI"                   
+opt.mouse = 'a'
+opt.clipboard = "unnamedplus"
+opt.swapfile = false
+opt.shortmess:append "sI" 
 opt.fillchars:append { eob = ' ' }
 
 opt.expandtab = true
