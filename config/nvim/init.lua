@@ -15,12 +15,11 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.loaded_netrwPlugin = 1
 vim.g.loaded_netrw = 1
 
-require('config.opts')
-require('config.keymaps')
+require("config.opts")
+require("config.keymaps")
 require("lazy").setup({
-  spec = {
-    { import = "plugins" },
-  },
-  checker = { enabled = true },
+	spec = {
+		{ import = "plugins" },
+	},
+	checker = { enabled = true },
 })
-

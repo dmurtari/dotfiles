@@ -1,4 +1,4 @@
 return {
-  'numToStr/Comment.nvim',
-  'lukas-reineke/indent-blankline.nvim',
+	"numToStr/Comment.nvim",
+	"lukas-reineke/indent-blankline.nvim",
 }

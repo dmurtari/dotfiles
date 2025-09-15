@@ -1,17 +1,18 @@
 local opt = vim.opt
 
 -- General
-opt.mouse = 'a'
+opt.mouse = "a"
 opt.clipboard = "unnamedplus"
 opt.swapfile = false
-opt.shortmess:append "sI" 
-opt.fillchars:append { eob = ' ' }
+opt.shortmess:append("sI")
+opt.fillchars:append({ eob = " " })
 
 opt.expandtab = true
 opt.tabstop = 2
 opt.shiftwidth = 2
 opt.termguicolors = true
 opt.smartindent = true
+opt.autoindent = true
 opt.number = true
 opt.numberwidth = 4
 opt.relativenumber = true
@@ -26,5 +27,4 @@ opt.undofile = true
 opt.ignorecase = true
 opt.smartcase = true
 opt.updatetime = 250
-opt.completeopt = 'menuone,noselect'
-
+opt.completeopt = "menuone,noselect"
