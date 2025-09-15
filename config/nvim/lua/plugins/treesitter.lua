@@ -17,6 +17,8 @@ return {
             "python",
             "go",
             "c",
+            "css",
+            "html",
             "lua",
             "vim",
             "vimdoc",
@@ -60,53 +62,7 @@ return {
         include_surrounding_whitespace = false,
       },
     },
-    keys = {
-      -- MOVE
-      {
-        "<C-j>",
-        function()
-          local move = require("nvim-treesitter-textobjects.move")
-          move.goto_next_start("@function.outer", "textobjects")
-        end,
-        desc = " Goto next function",
-      },
-      {
-        "<C-k>",
-        function()
-          local move = require("nvim-treesitter-textobjects.move")
-          move.goto_previous_start("@function.outer", "textobjects")
-        end,
-        desc = " Goto prev function",
-      },
-
-      -- SWAP
-      {
-        "ä",
-        function() require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner") end,
-        desc = " Swap next arg",
-      },
-      {
-        "Ä",
-        function() require("nvim-treesitter-textobjects.swap").swap_previous("@parameter.inner") end,
-        desc = " Swap prev arg",
-      },
-
-      -- TEXT OBJECTS
-      { "a<CR>", select("@return.outer"), mode = { "x", "o" }, desc = "↩ outer return" },
-      { "i<CR>", select("@return.inner"), mode = { "x", "o" }, desc = "↩ inner return" },
-      { "a/", select("@regex.outer"), mode = { "x", "o" }, desc = " outer regex" },
-      { "i/", select("@regex.inner"), mode = { "x", "o" }, desc = " inner regex" },
-      { "aa", select("@parameter.outer"), mode = { "x", "o" }, desc = "󰏪 outer arg" },
-      { "ia", select("@parameter.inner"), mode = { "x", "o" }, desc = "󰏪 inner arg" },
-      { "iu", select("@loop.inner"), mode = { "x", "o" }, desc = "󰛤 inner loop" },
-      { "au", select("@loop.outer"), mode = { "x", "o" }, desc = "󰛤 outer loop" },
-      { "al", select("@call.outer"), mode = { "x", "o" }, desc = "󰡱 outer call" },
-      { "il", select("@call.inner"), mode = { "x", "o" }, desc = "󰡱 inner call" },
-      { "af", select("@function.outer"), mode = { "x", "o" }, desc = " outer function" },
-      { "if", select("@function.inner"), mode = { "x", "o" }, desc = " inner function" },
-      { "ao", select("@conditional.outer"), mode = { "x", "o" }, desc = "󱕆 outer condition" },
-      { "io", select("@conditional.inner"), mode = { "x", "o" }, desc = "󱕆 inner condition" },
-    },
+    keys = { }
   },
 }
 
