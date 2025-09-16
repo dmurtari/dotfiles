@@ -1,4 +1,5 @@
 theme = catpuccin-mocha.conf
 command = /opt/homebrew/bin/fish --login --interactive
 cursor-style = block
+macos-option-as-alt = true
 shell-integration-features = no-cursor
