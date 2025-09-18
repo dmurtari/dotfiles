@@ -1,3 +1,6 @@
+----------------------------------------------------------
+-- Vue Config
+----------------------------------------------------------
 local vue_language_server_path = vim.fn.stdpath("data")
 	.. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
 local tsserver_filetypes = { "typescript", "javascript", "vue" }
@@ -31,6 +34,29 @@ local ts_ls_config = {
 }
 
 local vue_ls_config = {}
+
+----------------------------------------------------------
+-- Python Config
+----------------------------------------------------------
+local function set_python_path(command)
+  local path = command.args
+  local clients = vim.lsp.get_clients {
+    bufnr = vim.api.nvim_get_current_buf(),
+    name = 'pyright',
+  }
+  for _, client in ipairs(clients) do
+    if client.settings then
+      client.settings.python = vim.tbl_deep_extend('force', client.settings.python, { pythonPath = path })
+    else
+      client.config.settings = vim.tbl_deep_extend('force', client.config.settings, { python = { pythonPath = path } })
+    end
+    client:notify('workspace/didChangeConfiguration', { settings = nil })
+  end
+end
+
+----------------------------------------------------------
+-- General Plugin Config 
+----------------------------------------------------------
 
 local function on_attach(args)
 	local bufmap = function(mode, lhs, rhs)
