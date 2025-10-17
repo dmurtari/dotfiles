@@ -7,48 +7,128 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  // =============================================================================
+  // APPEARANCE & UI
+  // =============================================================================
+  "features": {
+    "edit_prediction_provider": "copilot"
+  },
   "icon_theme": "Catppuccin Frappé",
-  "minimap": {
-    "display_in": "active_editor",
-    "show": "auto"
-  },
-  "agent": {
-    "play_sound_when_agent_done": true,
-    "default_profile": "write",
-    "default_model": {
-      "provider": "copilot_chat",
-      "model": "claude-3.7-sonnet-thought"
-    },
-    "version": "2"
-  },
-  "telemetry": {
-    "diagnostics": false,
-    "metrics": false
-  },
-  "tab_size": 2,
-  "ui_font_size": 13,
-  "buffer_font_size": 12,
-  "confirm_quit": true,
-  "preferred_line_length": 100,
-  "format_on_save": "on",
   "theme": {
     "mode": "system",
     "light": "Catppuccin Latte",
     "dark": "Catppuccin Mocha"
   },
+  "ui_font_size": 13,
+  "buffer_font_size": 12,
+  "cursor_shape": "block",
+
+  // =============================================================================
+  // EDITOR BEHAVIOR
+  // =============================================================================
+  // "base_keymap": "Emacs",
+  "vim_mode": true,
+  "tab_size": 2,
+  "preferred_line_length": 100,
+  "format_on_save": "on",
+  "confirm_quit": true,
+  "vim": {
+    "cursor_shape": {
+      "normal": "hollow",
+      "insert": "block",
+      "visual": "bar",
+      "replace": "hollow"
+    }
+  },
+
+  // =============================================================================
+  // PANELS & VIEWS
+  // =============================================================================
+  "minimap": {
+    "display_in": "active_editor",
+    "show": "auto"
+  },
   "project_panel": {
     "auto_reveal_entries": false
   },
+
+  // =============================================================================
+  // AI AGENT CONFIGURATION
+  // =============================================================================
+  "agent": {
+    "default_profile": "ask",
+    "model_parameters": []
+  },
+
+  // =============================================================================
+  // PRIVACY & TELEMETRY
+  // =============================================================================
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+
+  // =============================================================================
+  // LANGUAGE-SPECIFIC SETTINGS
+  // =============================================================================
   "languages": {
     "Vue.js": {
       "language_servers": ["vtsls", "..."]
+    },
+    "Python": {
+      "language_servers": ["pyright", "ruff", "!basedpyright"],
+      // "language_servers": ["basedpyright", "ruff"],
+      "tab_size": 4,
+      "format_on_save": "on",
+      "formatter": [
+        {
+          "code_actions": {
+            "source.organizeImports.ruff": true,
+            "source.fixAll.ruff": true
+          }
+        },
+        {
+          "language_server": {
+            "name": "ruff"
+          }
+        }
+      ]
     }
   },
+
+  // =============================================================================
+  // LANGUAGE SERVER PROTOCOL
+  // =============================================================================
   "lsp": {
     "vue-language-server": {
       "initialization_options": {
         "vue": {
           "hybridMode": true
+        }
+      }
+    },
+    "pyright": {
+      "settings": {
+        "python": {
+          "pythonPath": ".venv/bin/python"
+        }
+      }
+    },
+    "basedpyright": {
+      "binary": {
+        "path": ".venv/bin/basedpyright-langserver",
+        "arguments": ["--stdio"]
+      },
+      "settings": {
+        "python": {
+          "pythonPath": ".venv/bin/python"
+        },
+        "basedpyright.analysis": {
+          "diagnosticMode": "workspace",
+          "typeCheckingMode": "standard",
+          "inlayHints": {
+            "callArgumentNames": false
+          }
         }
       }
     }
