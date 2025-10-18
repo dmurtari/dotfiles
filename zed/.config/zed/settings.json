@@ -56,7 +56,11 @@
   // AI AGENT CONFIGURATION
   // =============================================================================
   "agent": {
-    "default_profile": "write",
+    "default_model": {
+      "provider": "copilot_chat",
+      "model": "claude-sonnet-4"
+    },
+    "default_profile": "ask",
     "model_parameters": []
   },
 
