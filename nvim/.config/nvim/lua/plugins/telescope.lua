@@ -8,6 +8,7 @@ return {
 		},
 		config = function()
 			local telescope = require("telescope")
+			local find_command = { "rg", "--files", "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" }
 
 			-- Load extensions
 			telescope.load_extension("fzf")
@@ -17,7 +18,9 @@ return {
 				require("telescope.builtin").buffers({ sort_lastused = true })
 			end)
 			vim.keymap.set("n", "<leader>ff", function()
-				require("telescope.builtin").find_files({ previewer = false })
+				require("telescope.builtin").find_files({
+					find_command = find_command,
+				})
 			end)
 			vim.keymap.set("n", "<leader>fb", function()
 				require("telescope.builtin").current_buffer_fuzzy_find()
