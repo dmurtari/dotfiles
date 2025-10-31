@@ -2,6 +2,12 @@ local function keymap(mode, lhs, rhs, desc)
 	vim.keymap.set(mode, lhs, rhs, { desc = desc, noremap = true, silent = true })
 end
 
+-- Custom
+vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Pane left", remap = true })
+vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Pane down", remap = true })
+vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Pane up", remap = true })
+vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Pane right", remap = true })
+
 -- Leader key
 keymap("", "<Space>", "<Nop>")
 vim.g.mapleader = " "
