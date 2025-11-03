@@ -7,7 +7,7 @@ end
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 
 # pnpm
-set -gx PNPM_HOME "$($HOME)/Library/pnpm"
+set -gx PNPM_HOME "$HOME/Library/pnpm"
 if not string match -q -- $PNPM_HOME $PATH
   set -gx PATH "$PNPM_HOME" $PATH
 end
@@ -29,12 +29,10 @@ set fish_cursor_visual      block
 
 fnm env --use-on-cd | source
 
-source "$HOME/.cargo/env.fish" 
-
 pyenv init - fish | source
 
-set -x GPG_TTY $(tty)
-set -x SSH_AUTH_SOCK "$($HOME)/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+set -gx GPG_TTY (tty)
+set -gx SSH_AUTH_SOCK "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
 
 function fish_user_key_bindings
     for mode in insert default visual

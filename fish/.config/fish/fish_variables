@@ -1,11 +1,10 @@
 # This file contains fish universal variable definitions.
 # VERSION: 3.0
-SETUVAR --export PYENV_ROOT:/Users/domenic\x2esumiya/\x2epyenv
 SETUVAR ZO_CMD:zo
 SETUVAR Z_CMD:z
-SETUVAR Z_DATA:/Users/domenic\x2esumiya/\x2elocal/share/z/data
-SETUVAR Z_DATA_DIR:/Users/domenic\x2esumiya/\x2elocal/share/z
-SETUVAR Z_EXCLUDE:\x5e/Users/domenic\x2esumiya\x24
+SETUVAR Z_DATA:/Users/domenic/\x2elocal/share/z/data
+SETUVAR Z_DATA_DIR:/Users/domenic/\x2elocal/share/z
+SETUVAR Z_EXCLUDE:\x5e/Users/domenic\x24
 SETUVAR __fish_initialized:3800
 SETUVAR _fisher_edc_2F_bass_files:\x7e/\x2econfig/fish/functions/__bass\x2epy\x1e\x7e/\x2econfig/fish/functions/bass\x2efish
 SETUVAR _fisher_jethrokuan_2F_z_files:\x7e/\x2econfig/fish/functions/__z\x2efish\x1e\x7e/\x2econfig/fish/functions/__z_add\x2efish\x1e\x7e/\x2econfig/fish/functions/__z_clean\x2efish\x1e\x7e/\x2econfig/fish/functions/__z_complete\x2efish\x1e\x7e/\x2econfig/fish/conf\x2ed/z\x2efish

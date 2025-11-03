@@ -1,1 +1,1 @@
-source "$HOME/.cargo/env.fish"
+set PATH $PATH ~/.cargo/bin
