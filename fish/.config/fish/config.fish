@@ -27,6 +27,11 @@ set fish_cursor_insert      line       blink
 set fish_cursor_replace_one underscore blink
 set fish_cursor_visual      block
 
+# Set Z variables using HOME variable
+set -gx Z_DATA "$HOME/.local/share/z/data"
+set -gx Z_DATA_DIR "$HOME/.local/share/z"
+set -gx Z_EXCLUDE "^$HOME\$"
+
 fnm env --use-on-cd | source
 
 pyenv init - fish | source
