@@ -1,6 +1,7 @@
 local function keymap(mode, lhs, rhs, desc)
 	vim.keymap.set(mode, lhs, rhs, { desc = desc, noremap = true, silent = true })
 end
+local opts = { noremap = true, silent = true }
 
 -- Custom
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Pane left", remap = true })
@@ -14,9 +15,11 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
 -- Telescope
-keymap("n", "<leader>fr", function()
-	require("telescope.builtin").buffers({ sort_lastused = true })
-end, "Recent buffers")
+keymap("n", "<leader><Space>", function()
+	require("telescope.builtin").find_files({
+		find_command = { "rg", "--files", "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" },
+	})
+end, "Find files")
 keymap("n", "<leader>ff", function()
 	require("telescope.builtin").find_files({
 		find_command = { "rg", "--files", "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" },
@@ -37,12 +40,28 @@ end, "Grep string")
 keymap("n", "<leader>fp", function()
 	require("telescope.builtin").live_grep()
 end, "Live grep")
-keymap("n", "<leader>fo", function()
-	require("telescope.builtin").oldfiles()
-end, "Old files")
+keymap("n", "<leader>fs", function()
+	require("telescope.builtin").lsp_document_symbols()
+end, "LSP Symbols in the current buffer")
 
 -- Neo-tree
 keymap("n", "<leader>ft", "<cmd>Neotree toggle<cr>", "Toggle file tree")
+
+-- Tabs
+keymap("n", "<A-,>", "<Cmd>BufferPrevious<CR>", "Buffer Previous")
+keymap("n", "<A-.>", "<Cmd>BufferNext<CR>", "Buffer Next")
+keymap("n", "<leader>fo", "<Cmd>BufferPick<CR>", "Pick Buffer")
+keymap("n", "<leader>fd", "<Cmd>BufferPickDelete<CR>", "Pick Delete Buffer")
+keymap("n", "<A-1>", "<Cmd>BufferGoto 1<CR>")
+keymap("n", "<A-2>", "<Cmd>BufferGoto 2<CR>")
+keymap("n", "<A-3>", "<Cmd>BufferGoto 3<CR>")
+keymap("n", "<A-4>", "<Cmd>BufferGoto 4<CR>")
+keymap("n", "<A-5>", "<Cmd>BufferGoto 5<CR>")
+keymap("n", "<A-6>", "<Cmd>BufferGoto 6<CR>")
+keymap("n", "<A-7>", "<Cmd>BufferGoto 7<CR>")
+keymap("n", "<A-8>", "<Cmd>BufferGoto 8<CR>")
+keymap("n", "<A-9>", "<Cmd>BufferGoto 9<CR>")
+keymap("n", "<A-0>", "<Cmd>BufferLast<CR>")
 
 -- Formatting
 keymap("", "<leader>FF", function()
@@ -57,6 +76,13 @@ end, "Buffer keymaps")
 -- Copilot
 vim.g.copilot_no_tab_map = true
 vim.api.nvim_set_keymap("i", "<C-J>", 'copilot#Accept("<CR>")', { silent = true, expr = true })
+keymap("", "<D-r>", "<cmd>CodeCompanionChat<cr>", "Code Companion Chat")
+vim.keymap.set({ "n", "v" }, "<C-a>", "<cmd>CodeCompanionActions<cr>", { noremap = true, silent = true })
+vim.keymap.set({ "n", "v" }, "<LocalLeader>a", "<cmd>CodeCompanionChat Toggle<cr>", { noremap = true, silent = true })
+vim.keymap.set("v", "ga", "<cmd>CodeCompanionChat Add<cr>", { noremap = true, silent = true })
+
+-- Expand 'cc' into 'CodeCompanion' in the command line
+vim.cmd([[cab cc CodeCompanion]])
 
 -- Package Info
 keymap("n", "<leader>ns", "<cmd>lua require('package-info').show()<cr>", "Show package info")
@@ -88,14 +114,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- Gitsigns keymaps (buffer-specific, set up by gitsigns on_attach)
 local function setup_gitsigns_keymaps(bufnr)
 	local gs = package.loaded.gitsigns
 	vim.keymap.set("n", "[c", gs.prev_hunk, { buffer = bufnr, desc = "Previous hunk" })
 	vim.keymap.set("n", "]c", gs.next_hunk, { buffer = bufnr, desc = "Next hunk" })
 end
 
--- Export function for use in plugin configs
 return {
 	setup_gitsigns_keymaps = setup_gitsigns_keymaps,
 }

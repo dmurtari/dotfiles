@@ -6,7 +6,7 @@ opt.clipboard = "unnamedplus"
 opt.swapfile = false
 opt.shortmess:append("sI")
 opt.fillchars:append({ eob = " " })
-
+opt.signcolumn = "yes"
 opt.expandtab = true
 opt.tabstop = 2
 opt.shiftwidth = 2

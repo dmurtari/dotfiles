@@ -7,11 +7,13 @@ return {
 	},
 	{
 		"catppuccin/nvim",
-		lazy = false,
 		name = "catppuccin",
 		priority = 1000,
+		opts = {
+			auto_integrations = true,
+		},
 		config = function()
-			vim.cmd([[colorscheme catppuccin-mocha]])
+			vim.cmd([[colorscheme catppuccin]])
 		end,
 	},
 	{
@@ -310,11 +312,29 @@ return {
 		end,
 	},
 	{
+		"copilotlsp-nvim/copilot-lsp",
+	},
+	{
 		"zbirenbaum/copilot.lua",
 		cmd = "Copilot",
 		event = "InsertEnter",
+		requires = {
+			"copilotlsp-nvim/copilot-lsp",
+			init = function()
+				vim.g.copilot_nes_debounce = 500
+			end,
+		},
 		config = function()
-			require("copilot").setup({})
+			require("copilot").setup({
+				nes = {
+					enabled = true,
+					keymap = {
+						accept_and_goto = "<leader>p",
+						accept = false,
+						dismiss = "<Esc>",
+					},
+				},
+			})
 		end,
 	},
 	{
@@ -329,7 +349,21 @@ return {
 	},
 	{
 		"olimorris/codecompanion.nvim",
-		opts = {},
+		opts = {
+			strategies = {
+				chat = {
+					adapter = {
+						name = "copilot",
+						model = "claude-sonnet-4",
+					},
+				},
+			},
+			display = {
+				chat = {
+					window = { width = 0.25 },
+				},
+			},
+		},
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 		},
