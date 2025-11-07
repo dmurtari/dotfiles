@@ -69,6 +69,22 @@ return {
 		end,
 	},
 	{
+		"saghen/blink.cmp",
+		dependencies = { "rafamadriz/friendly-snippets" },
+		opts = {
+			keymap = { preset = "default" },
+			appearance = {
+				nerd_font_variant = "mono",
+			},
+			completion = { documentation = { auto_show = false } },
+			sources = {
+				default = { "lsp", "path", "snippets", "buffer" },
+			},
+			fuzzy = { implementation = "prefer_rust_with_warning" },
+		},
+		opts_extend = { "sources.default" },
+	},
+	{
 		"mason-org/mason-lspconfig.nvim",
 		dependencies = {
 			{ "mason-org/mason.nvim" },
@@ -201,13 +217,6 @@ return {
 		end,
 	},
 	{
-		"nvim-mini/mini.completion",
-		version = false,
-		config = function()
-			require("mini.completion").setup({})
-		end,
-	},
-	{
 		"nvim-mini/mini.snippets",
 		version = false,
 		config = function()
@@ -230,7 +239,14 @@ return {
 		end,
 	},
 	{
-		"echasnovski/mini.diff",
+		"nvim-mini/mini.sessions",
+		version = false,
+		config = function()
+			require("mini.sessions").setup({})
+		end,
+	},
+	{
+		"nvim-mini/mini.diff",
 		config = function()
 			local diff = require("mini.diff")
 			diff.setup({
