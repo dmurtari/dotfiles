@@ -38,7 +38,11 @@ keymap("n", "<leader>fd", function()
 	require("telescope.builtin").grep_string()
 end, "Grep string")
 keymap("n", "<leader>fp", function()
-	require("telescope.builtin").live_grep()
+	require("telescope.builtin").live_grep({
+		additional_args = function()
+			return { "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" }
+		end,
+	})
 end, "Live grep")
 keymap("n", "<leader>fs", function()
 	require("telescope.builtin").lsp_document_symbols()
