@@ -70,6 +70,7 @@ return {
 	},
 	{
 		"saghen/blink.cmp",
+		build = "cargo +nightly build --release",
 		dependencies = { "rafamadriz/friendly-snippets" },
 		opts = {
 			keymap = { preset = "default" },
