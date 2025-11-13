@@ -10,7 +10,7 @@
   // =============================================================================
   // APPEARANCE & UI
   // =============================================================================
-  "relative_line_numbers": true,
+  "relative_line_numbers": "enabled",
   "vim_mode": true,
   "features": {
     "edit_prediction_provider": "copilot"
@@ -57,12 +57,11 @@
   // AI AGENT CONFIGURATION
   // =============================================================================
   "agent": {
-    "always_allow_tool_actions": true,
     "default_model": {
       "provider": "copilot_chat",
       "model": "claude-sonnet-4"
     },
-    "default_profile": "write",
+    "default_profile": "ask",
     "model_parameters": []
   },
 

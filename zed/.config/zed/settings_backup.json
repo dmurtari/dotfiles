@@ -10,6 +10,8 @@
   // =============================================================================
   // APPEARANCE & UI
   // =============================================================================
+  "relative_line_numbers": true,
+  "vim_mode": true,
   "features": {
     "edit_prediction_provider": "copilot"
   },
@@ -27,7 +29,6 @@
   // EDITOR BEHAVIOR
   // =============================================================================
   // "base_keymap": "Emacs",
-  "vim_mode": true,
   "tab_size": 2,
   "preferred_line_length": 100,
   "format_on_save": "on",
@@ -81,12 +82,8 @@
       "tab_size": 4,
       "format_on_save": "on",
       "formatter": [
-        {
-          "code_actions": {
-            "source.organizeImports.ruff": true,
-            "source.fixAll.ruff": true
-          }
-        },
+        { "code_action": "source.organizeImports.ruff" },
+        { "code_action": "source.fixAll.ruff" },
         {
           "language_server": {
             "name": "ruff"

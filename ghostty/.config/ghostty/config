@@ -1,8 +1,6 @@
 theme = dark:Catppuccin Mocha,light:Catppuccin Latte
 command = /opt/homebrew/bin/fish --login --interactive
-cursor-style = block
 macos-option-as-alt = true
-shell-integration-features = no-cursor
 unfocused-split-opacity = .8
 font-size = 14
 adjust-cell-height = 20%
