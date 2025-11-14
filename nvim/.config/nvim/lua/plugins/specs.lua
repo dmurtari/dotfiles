@@ -44,6 +44,7 @@ return {
 		lazy = false,
 		config = function()
 			require("neo-tree").setup({
+				close_if_last_window = false,
 				window = {
 					width = 30,
 				},
@@ -63,7 +64,9 @@ return {
 					},
 					follow_current_file = {
 						enabled = true,
+						leave_dirs_open = true,
 					},
+					use_libuv_file_watcher = true,
 				},
 			})
 		end,
@@ -240,18 +243,18 @@ return {
 		end,
 	},
 	{
-		"nvim-mini/mini.sessions",
+		"folke/persistence.nvim",
+		event = "BufReadPre", -- this will only start session saving when an actual file was opened
+		opts = {
+			-- add any custom options here
+		},
+	},
+	{
+		"nvim-mini/mini.move",
 		version = false,
 		config = function()
-			require("mini.sessions").setup({})
+			require("mini.move").setup({})
 		end,
-		{
-			"nvim-mini/mini.move",
-			version = false,
-			config = function()
-				require("mini.move").setup({})
-			end,
-		},
 	},
 	{
 		"nvim-mini/mini.diff",
@@ -360,7 +363,7 @@ return {
 		config = function()
 			require("copilot").setup({
 				nes = {
-					enabled = true,
+					enabled = false,
 					keymap = {
 						accept_and_goto = "<leader>p",
 						accept = false,

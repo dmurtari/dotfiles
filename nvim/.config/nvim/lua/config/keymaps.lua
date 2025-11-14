@@ -51,6 +51,20 @@ end, "LSP Symbols in the current buffer")
 -- Neo-tree
 keymap("n", "<leader>ft", "<cmd>Neotree toggle<cr>", "Toggle file tree")
 
+-- Quick file switching
+keymap("n", "<leader>qq", "<C-^>", "Switch to last-viewed file")
+
+-- Persistence
+keymap("n", "<leader>qs", function()
+	require("persistence").load()
+end)
+keymap("n", "<leader>qS", function()
+	require("persistence").select()
+end)
+keymap("n", "<leader>ql", function()
+	require("persistence").load({ last = true })
+end)
+
 -- Tabs
 keymap("n", "<A-,>", "<Cmd>BufferPrevious<CR>", "Buffer Previous")
 keymap("n", "<A-.>", "<Cmd>BufferNext<CR>", "Buffer Next")
