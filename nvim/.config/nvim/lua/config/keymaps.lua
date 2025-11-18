@@ -68,8 +68,8 @@ end)
 -- Tabs
 keymap("n", "<A-,>", "<Cmd>BufferPrevious<CR>", "Buffer Previous")
 keymap("n", "<A-.>", "<Cmd>BufferNext<CR>", "Buffer Next")
-keymap("n", "<leader>tt", "<Cmd>BufferPick<CR>", "Pick Buffer")
-keymap("n", "<leader>td", "<Cmd>BufferPickDelete<CR>", "Pick Delete Buffer")
+keymap("n", "tt", "<Cmd>BufferPick<CR>", "Pick Buffer")
+keymap("n", "td", "<Cmd>BufferPickDelete<CR>", "Pick Delete Buffer")
 keymap("n", "<A-1>", "<Cmd>BufferGoto 1<CR>")
 keymap("n", "<A-2>", "<Cmd>BufferGoto 2<CR>")
 keymap("n", "<A-3>", "<Cmd>BufferGoto 3<CR>")
@@ -94,9 +94,7 @@ end, "Buffer keymaps")
 -- Copilot
 vim.g.copilot_no_tab_map = true
 vim.api.nvim_set_keymap("i", "<C-J>", 'copilot#Accept("<CR>")', { silent = true, expr = true })
-keymap("", "<D-r>", "<cmd>CodeCompanionChat<cr>", "Code Companion Chat")
 vim.keymap.set({ "n", "v" }, "<C-a>", "<cmd>CodeCompanionActions<cr>", { noremap = true, silent = true })
-vim.keymap.set({ "n", "v" }, "<LocalLeader>a", "<cmd>CodeCompanionChat Toggle<cr>", { noremap = true, silent = true })
 vim.keymap.set("v", "ga", "<cmd>CodeCompanionChat Add<cr>", { noremap = true, silent = true })
 
 -- Expand 'cc' into 'CodeCompanion' in the command line

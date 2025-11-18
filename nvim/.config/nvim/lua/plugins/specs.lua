@@ -133,7 +133,7 @@ return {
 			require("mason-lspconfig").setup({
 				ensure_installed = { "lua_ls", "pyright", "vue_ls", "eslint", "ts_ls", "vtsls" },
 				automatic_enable = {
-					exclude = { "vtsls" },
+					exclude = { "vtsls", "vue_ls", "ts_ls" },
 				},
 			})
 
@@ -143,9 +143,9 @@ return {
 			vim.lsp.enable({ "vtsls", "vue_ls" })
 		end,
 	},
-	{
-		"neovim/nvim-lspconfig",
-	},
+	-- {
+	-- 	"neovim/nvim-lspconfig",
+	-- },
 	{
 		"stevearc/conform.nvim",
 		event = { "BufWritePre" },
@@ -246,7 +246,10 @@ return {
 		"folke/persistence.nvim",
 		event = "BufReadPre", -- this will only start session saving when an actual file was opened
 		opts = {
-			-- add any custom options here
+			options = { "globals" },
+			pre_save = function()
+				vim.api.nvim_exec_autocmds("User", { pattern = "SessionSavePre" })
+			end,
 		},
 	},
 	{
@@ -392,6 +395,53 @@ return {
 						name = "copilot",
 						model = "claude-sonnet-4",
 					},
+					keymaps = {
+						change_adapter = {
+							modes = { n = "<leader>qa" },
+						},
+						clear_chat = {
+							modes = { n = "<leader>qx" },
+						},
+						clear_memory = {
+							modes = { n = "<leader>qM" },
+						},
+						fold_code = {
+							modes = { n = "<leader>qf" },
+						},
+						insert_codeblock = {
+							modes = { n = "<leader>qc" },
+						},
+						goto_file_under_cursor = {
+							modes = { n = "<leader>qR" },
+						},
+						pin = {
+							modes = { n = "<leader>qp" },
+						},
+						regenerate = {
+							modes = { n = "<leader>qr" },
+						},
+						copilot_stats = {
+							modes = { n = "<leader>qS" },
+						},
+						super_diff = {
+							modes = { n = "<leader>qD" },
+						},
+						system_prompt = {
+							modes = { n = "<leader>qs" },
+						},
+						debug = {
+							modes = { n = "<leader>qd" },
+						},
+						watch = {
+							modes = { n = "<leader>qw" },
+						},
+						yolo_mode = {
+							modes = { n = "<leader>qty" },
+						},
+						yank_code = {
+							modes = { n = "<leader>qy" },
+						},
+					},
 				},
 			},
 			display = {
@@ -432,6 +482,7 @@ return {
 			vim.g.barbar_auto_setup = false
 		end,
 		opts = {
+			maximum_length = 20,
 			-- lazy.nvim will automatically call setup for you. put your options here, anything missing will use the default:
 			-- animation = true,
 			-- insert_at_start = true,
