@@ -80,7 +80,7 @@ return {
 			appearance = {
 				nerd_font_variant = "mono",
 			},
-			completion = { documentation = { auto_show = false } },
+			completion = { documentation = { auto_show = true } },
 			sources = {
 				default = { "lsp", "path", "snippets", "buffer" },
 			},
@@ -97,7 +97,7 @@ return {
 		config = function()
 			local vue_language_server_path = vim.fn.stdpath("data")
 				.. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
-			local tsserver_filetypes = { "typescript", "javascript", "vue" }
+			local tsserver_filetypes = { "typescript", "javascript", "vue", "tsx" }
 			local vue_plugin = {
 				name = "@vue/typescript-plugin",
 				location = vue_language_server_path,
@@ -131,7 +131,14 @@ return {
 
 			require("mason").setup({})
 			require("mason-lspconfig").setup({
-				ensure_installed = { "lua_ls", "pyright", "vue_ls", "eslint", "ts_ls", "vtsls" },
+				ensure_installed = {
+					"lua_ls",
+					"pyright",
+					"vue_ls",
+					"eslint",
+					"ts_ls",
+					"vtsls",
+				},
 				automatic_enable = {
 					exclude = { "vtsls", "vue_ls", "ts_ls" },
 				},
@@ -182,6 +189,7 @@ return {
 				"lua",
 				"vim",
 				"vimdoc",
+				"tsx",
 				"query",
 				"markdown_inline",
 				"markdown",
@@ -319,21 +327,9 @@ return {
 		event = "InsertEnter",
 		requires = {
 			"copilotlsp-nvim/copilot-lsp",
-			init = function()
-				vim.g.copilot_nes_debounce = 500
-			end,
 		},
 		config = function()
-			require("copilot").setup({
-				nes = {
-					enabled = false,
-					keymap = {
-						accept_and_goto = "<leader>p",
-						accept = false,
-						dismiss = "<Esc>",
-					},
-				},
-			})
+			require("copilot").setup({})
 		end,
 	},
 	{
@@ -412,6 +408,85 @@ return {
 		},
 		dependencies = {
 			"nvim-lua/plenary.nvim",
+		},
+	},
+	{
+		"folke/sidekick.nvim",
+		opts = {},
+		keys = {
+			{
+				"<tab>",
+				function()
+					-- if there is a next edit, jump to it, otherwise apply it if any
+					if not require("sidekick").nes_jump_or_apply() then
+						return "<Tab>" -- fallback to normal tab
+					end
+				end,
+				expr = true,
+				desc = "Goto/Apply Next Edit Suggestion",
+			},
+			{
+				"<c-.>",
+				function()
+					require("sidekick.cli").toggle()
+				end,
+				desc = "Sidekick Toggle",
+				mode = { "n", "t", "i", "x" },
+			},
+			{
+				"<leader>aa",
+				function()
+					require("sidekick.cli").toggle()
+				end,
+				desc = "Sidekick Toggle CLI",
+			},
+			{
+				"<leader>as",
+				function()
+					require("sidekick.cli").select()
+				end,
+				-- Or to select only installed tools:
+				-- require("sidekick.cli").select({ filter = { installed = true } })
+				desc = "Select CLI",
+			},
+			{
+				"<leader>ad",
+				function()
+					require("sidekick.cli").close()
+				end,
+				desc = "Detach a CLI Session",
+			},
+			{
+				"<leader>at",
+				function()
+					require("sidekick.cli").send({ msg = "{this}" })
+				end,
+				mode = { "x", "n" },
+				desc = "Send This",
+			},
+			{
+				"<leader>af",
+				function()
+					require("sidekick.cli").send({ msg = "{file}" })
+				end,
+				desc = "Send File",
+			},
+			{
+				"<leader>av",
+				function()
+					require("sidekick.cli").send({ msg = "{selection}" })
+				end,
+				mode = { "x" },
+				desc = "Send Visual Selection",
+			},
+			{
+				"<leader>ap",
+				function()
+					require("sidekick.cli").prompt()
+				end,
+				mode = { "n", "x" },
+				desc = "Sidekick Select Prompt",
+			},
 		},
 	},
 	{
