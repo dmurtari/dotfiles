@@ -351,53 +351,6 @@ return {
 						name = "copilot",
 						model = "claude-sonnet-4",
 					},
-					keymaps = {
-						change_adapter = {
-							modes = { n = "<leader>qa" },
-						},
-						clear_chat = {
-							modes = { n = "<leader>qx" },
-						},
-						clear_memory = {
-							modes = { n = "<leader>qM" },
-						},
-						fold_code = {
-							modes = { n = "<leader>qf" },
-						},
-						insert_codeblock = {
-							modes = { n = "<leader>qc" },
-						},
-						goto_file_under_cursor = {
-							modes = { n = "<leader>qR" },
-						},
-						pin = {
-							modes = { n = "<leader>qp" },
-						},
-						regenerate = {
-							modes = { n = "<leader>qr" },
-						},
-						copilot_stats = {
-							modes = { n = "<leader>qS" },
-						},
-						super_diff = {
-							modes = { n = "<leader>qD" },
-						},
-						system_prompt = {
-							modes = { n = "<leader>qs" },
-						},
-						debug = {
-							modes = { n = "<leader>qd" },
-						},
-						watch = {
-							modes = { n = "<leader>qw" },
-						},
-						yolo_mode = {
-							modes = { n = "<leader>qty" },
-						},
-						yank_code = {
-							modes = { n = "<leader>qy" },
-						},
-					},
 				},
 			},
 			display = {
