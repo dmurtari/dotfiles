@@ -30,3 +30,12 @@ opt.updatetime = 250
 opt.completeopt = "menuone,noselect"
 
 vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+
+local group = vim.api.nvim_create_augroup("PersistenceSession", { clear = true })
+vim.api.nvim_create_autocmd("User", {
+	group = group,
+	pattern = "PersistenceSavePre",
+	callback = function()
+		vim.cmd("Neotree close")
+	end,
+})

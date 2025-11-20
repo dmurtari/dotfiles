@@ -57,13 +57,13 @@ keymap("n", "<leader>qq", "<C-^>", "Switch to last-viewed file")
 -- Persistence
 keymap("n", "<leader>qs", function()
 	require("persistence").load()
-end)
+end, "Load previous session for current directory")
 keymap("n", "<leader>qS", function()
 	require("persistence").select()
-end)
+end, "Select session to load")
 keymap("n", "<leader>ql", function()
 	require("persistence").load({ last = true })
-end)
+end, "Load last session")
 
 -- Tabs
 keymap("n", "<A-,>", "<Cmd>BufferPrevious<CR>", "Buffer Previous")
