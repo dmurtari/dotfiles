@@ -17,6 +17,7 @@ vim.g.loaded_netrw = 1
 
 require("config.opts")
 require("config.keymaps")
+require("config.autocmds")
 
 require("lazy").setup({
 	spec = {
