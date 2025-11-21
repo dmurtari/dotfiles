@@ -6,4 +6,5 @@ font-size = 14
 adjust-cell-height = 20%
 font-family = "UbuntuMono Nerd Font Mono"
 font-family = "Menlo"
+minimum-contrast = 1.5
 
