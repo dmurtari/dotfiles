@@ -16,36 +16,23 @@ vim.g.maplocalleader = " "
 
 -- Telescope
 keymap("n", "<leader><Space>", function()
-	require("telescope.builtin").find_files({
-		find_command = { "rg", "--files", "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" },
-	})
+	require("fzf-lua").files()
 end, "Find files")
 keymap("n", "<leader>ff", function()
-	require("telescope.builtin").find_files({
-		find_command = { "rg", "--files", "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" },
-	})
+	require("fzf-lua").files()
 end, "Find files")
 keymap("n", "<leader>fb", function()
-	require("telescope.builtin").current_buffer_fuzzy_find()
+	require("fzf-lua").buffers()
 end, "Search in buffer")
-keymap("n", "<leader>sh", function()
-	require("telescope.builtin").help_tags()
-end, "Help tags")
 keymap("n", "<leader>fg", function()
-	require("telescope.builtin").tags()
+	require("fzf-lua").tags()
 end, "Find tags")
-keymap("n", "<leader>fd", function()
-	require("telescope.builtin").grep_string()
-end, "Grep string")
+keymap("n", "<leader>fd", function() end, "Grep string")
 keymap("n", "<leader>fp", function()
-	require("telescope.builtin").live_grep({
-		additional_args = function()
-			return { "--hidden", "-g", "!node_modules/**", "-g", "!.git/**" }
-		end,
-	})
+	require("fzf-lua").live_grep()
 end, "Live grep")
 keymap("n", "<leader>fs", function()
-	require("telescope.builtin").lsp_document_symbols()
+	require("fzf-lua").lsp_document_symbols()
 end, "LSP Symbols in the current buffer")
 
 -- Neo-tree

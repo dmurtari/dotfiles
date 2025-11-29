@@ -66,7 +66,7 @@
     "always_allow_tool_actions": true,
     "default_model": {
       "provider": "copilot_chat",
-      "model": "claude-sonnet-4"
+      "model": "gemini-3-pro-preview"
     },
     "default_profile": "write",
     "model_parameters": []
