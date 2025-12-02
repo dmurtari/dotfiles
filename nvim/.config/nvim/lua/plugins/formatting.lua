@@ -33,6 +33,7 @@ return {
 				"css",
 				"html",
 				"lua",
+				"rust",
 				"vim",
 				"vimdoc",
 				"tsx",

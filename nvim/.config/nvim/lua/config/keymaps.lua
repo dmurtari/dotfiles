@@ -35,6 +35,17 @@ keymap("n", "<leader>fs", function()
 	require("fzf-lua").lsp_document_symbols()
 end, "LSP Symbols in the current buffer")
 
+-- Spectre
+keymap("n", "<leader>S", '<cmd>lua require("spectre").toggle()<CR>', "Toggle Spectre")
+keymap("n", "<leader>sw", '<cmd>lua require("spectre").open_visual({select_word=true})<CR>', "Search current word")
+keymap("v", "<leader>sw", '<esc><cmd>lua require("spectre").open_visual()<CR>', "Search current word")
+keymap(
+	"n",
+	"<leader>sp",
+	'<cmd>lua require("spectre").open_file_search({select_word=true})<CR>',
+	"Search on current file"
+)
+
 -- Neo-tree
 keymap("n", "<leader>ft", "<cmd>Neotree toggle<cr>", "Toggle file tree")
 
@@ -42,13 +53,13 @@ keymap("n", "<leader>ft", "<cmd>Neotree toggle<cr>", "Toggle file tree")
 keymap("n", "<leader>qq", "<C-^>", "Switch to last-viewed file")
 
 -- Persistence
-keymap("n", "<leader>qs", function()
+keymap("n", "<leader>ss", function()
 	require("persistence").load()
 end, "Load previous session for current directory")
-keymap("n", "<leader>qS", function()
+keymap("n", "<leader>sS", function()
 	require("persistence").select()
 end, "Select session to load")
-keymap("n", "<leader>ql", function()
+keymap("n", "<leader>sl", function()
 	require("persistence").load({ last = true })
 end, "Load last session")
 
@@ -56,6 +67,7 @@ end, "Load last session")
 keymap("n", "<A-,>", "<Cmd>BufferPrevious<CR>", "Buffer Previous")
 keymap("n", "<A-.>", "<Cmd>BufferNext<CR>", "Buffer Next")
 keymap("n", "tt", "<Cmd>BufferPick<CR>", "Pick Buffer")
+keymap("n", "T", "<Cmd>BufferPick<CR>", "Pick Buffer")
 keymap("n", "td", "<Cmd>BufferPickDelete<CR>", "Pick Delete Buffer")
 keymap("n", "<A-1>", "<Cmd>BufferGoto 1<CR>")
 keymap("n", "<A-2>", "<Cmd>BufferGoto 2<CR>")

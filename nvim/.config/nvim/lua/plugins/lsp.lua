@@ -49,6 +49,7 @@ return {
 					"eslint",
 					"ts_ls",
 					"vtsls",
+					"rust_analyzer",
 				},
 				automatic_enable = {
 					exclude = { "vtsls", "vue_ls", "ts_ls" },
