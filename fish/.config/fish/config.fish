@@ -44,3 +44,7 @@ function fish_user_key_bindings
         bind -M $mode \cf forward-char
     end
 end
+
+# bun
+set --export BUN_INSTALL "$HOME/.bun"
+set --export PATH $BUN_INSTALL/bin $PATH
