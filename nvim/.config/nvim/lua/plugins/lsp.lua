@@ -43,13 +43,14 @@ return {
 			require("mason").setup({})
 			require("mason-lspconfig").setup({
 				ensure_installed = {
+					"eslint",
 					"lua_ls",
 					"pyright",
-					"vue_ls",
-					"eslint",
+					"rust_analyzer",
+					"svelte-language-server",
 					"ts_ls",
 					"vtsls",
-					"rust_analyzer",
+					"vue_ls",
 				},
 				automatic_enable = {
 					exclude = { "vtsls", "vue_ls", "ts_ls" },

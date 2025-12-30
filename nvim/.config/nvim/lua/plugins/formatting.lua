@@ -27,22 +27,24 @@ return {
 		build = ":TSUpdate",
 		config = function()
 			local parser_installed = {
-				"python",
-				"go",
 				"c",
 				"css",
+				"go",
 				"html",
+				"javascript",
 				"lua",
+				"markdown",
+				"markdown_inline",
+				"python",
+				"query",
 				"rust",
+				"svelte",
+				"tsx",
+				"typescript",
 				"vim",
 				"vimdoc",
-				"tsx",
-				"query",
-				"markdown_inline",
-				"markdown",
 				"vue",
-				"typescript",
-				"javascript",
+				"yaml",
 			}
 
 			vim.defer_fn(function()
