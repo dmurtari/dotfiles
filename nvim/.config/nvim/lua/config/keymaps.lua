@@ -35,6 +35,11 @@ keymap("n", "<leader>fs", function()
 	require("fzf-lua").lsp_document_symbols()
 end, "LSP Symbols in the current buffer")
 
+-- Snack
+keymap("n", "<leader>gg", function()
+	require("snacks").lazygit.open()
+end, "Lazygit")
+
 -- Spectre
 keymap("n", "<leader>S", '<cmd>lua require("spectre").toggle()<CR>', "Toggle Spectre")
 keymap("n", "<leader>sw", '<cmd>lua require("spectre").open_visual({select_word=true})<CR>', "Search current word")

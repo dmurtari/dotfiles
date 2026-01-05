@@ -47,7 +47,7 @@ return {
 					"lua_ls",
 					"pyright",
 					"rust_analyzer",
-					"svelte-language-server",
+					"svelte",
 					"ts_ls",
 					"vtsls",
 					"vue_ls",
