@@ -8,6 +8,8 @@ vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Pane left", remap = true })
 vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Pane down", remap = true })
 vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Pane up", remap = true })
 vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Pane right", remap = true })
+vim.keymap.set("n", "k", "v:count == 0 ? 'gk' : 'k'", { expr = true })
+vim.keymap.set("n", "j", "v:count == 0 ? 'gj' : 'j'", { expr = true })
 
 -- Leader key
 keymap("", "<Space>", "<Nop>")
@@ -84,6 +86,7 @@ keymap("n", "<A-7>", "<Cmd>BufferGoto 7<CR>")
 keymap("n", "<A-8>", "<Cmd>BufferGoto 8<CR>")
 keymap("n", "<A-9>", "<Cmd>BufferGoto 9<CR>")
 keymap("n", "<A-0>", "<Cmd>BufferLast<CR>")
+keymap("n", "<leader>w", "<Cmd>BufferClose<CR>", "Close buffer")
 
 -- Formatting
 keymap("", "<leader>FF", function()
@@ -134,12 +137,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
-local function setup_gitsigns_keymaps(bufnr)
-	local gs = package.loaded.gitsigns
-	vim.keymap.set("n", "[c", gs.prev_hunk, { buffer = bufnr, desc = "Previous hunk" })
-	vim.keymap.set("n", "]c", gs.next_hunk, { buffer = bufnr, desc = "Next hunk" })
-end
-
-return {
-	setup_gitsigns_keymaps = setup_gitsigns_keymaps,
-}
+keymap("n", "[c", function()
+	require("gitsigns").prev_hunk()
+end, "Previous hunk")
+keymap("n", "]c", function()
+	require("gitsigns").next_hunk()
+end, "Next hunk")
+keymap("n", "<leader>di", function()
+	require("gitsigns").preview_hunk_inline()
+end, "Preview Hunk Inline")
+keymap("n", "<leader>dp", function()
+	require("gitsigns").preview_hunk()
+end, "Preview Hunk (Popup)")

@@ -5,7 +5,6 @@ return {
 	{
 		"lewis6991/gitsigns.nvim",
 		config = function()
-			local keymaps = require("config.keymaps")
 			require("gitsigns").setup({
 				signs = {
 					add = { text = "+" },
@@ -14,7 +13,6 @@ return {
 					topdelete = { text = "‾" },
 					changedelete = { text = "~" },
 				},
-				on_attach = keymaps.setup_gitsigns_keymaps,
 				current_line_blame = true, -- Toggle with `:Gitsigns toggle_current_line_blame`
 				current_line_blame_opts = {
 					virt_text = true,
