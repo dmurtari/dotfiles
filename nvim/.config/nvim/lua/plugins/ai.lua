@@ -212,7 +212,7 @@ return {
 				desc = "Goto/Apply Next Edit Suggestion",
 			},
 			{
-				"<c-.>",
+				"<c-s>",
 				function()
 					require("sidekick.cli").toggle()
 				end,
