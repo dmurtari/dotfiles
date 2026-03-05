@@ -10,19 +10,35 @@
   // =============================================================================
   // APPEARANCE & UI
   // =============================================================================
-  "relative_line_numbers": true,
-  "vim_mode": true,
-  "features": {
-    "edit_prediction_provider": "copilot"
+  "terminal": {
+    "option_as_meta": true
   },
+  "edit_predictions": {
+    "provider": "copilot",
+  },
+  "git_panel": {
+    "tree_view": true,
+  },
+  "which_key": {
+    "enabled": true,
+  },
+  "context_servers": {
+    "mcp-server-figma": {
+      "enabled": true,
+      "settings": {},
+    },
+  },
+  "ui_font_family": ".ZedSans",
+  "buffer_font_family": ".ZedMono",
+  "vim_mode": true,
   "icon_theme": "Catppuccin Frappé",
   "theme": {
     "mode": "system",
     "light": "Catppuccin Latte",
-    "dark": "Catppuccin Mocha"
+    "dark": "Catppuccin Mocha",
   },
-  "ui_font_size": 13,
-  "buffer_font_size": 12,
+  "ui_font_size": 13.0,
+  "buffer_font_size": 12.0,
   "cursor_shape": "block",
 
   // =============================================================================
@@ -35,11 +51,15 @@
   "confirm_quit": true,
   "vim": {
     "cursor_shape": {
-      "normal": "hollow",
-      "insert": "block",
-      "visual": "bar",
-      "replace": "hollow"
-    }
+      "normal": "block",
+      "insert": "bar",
+      "visual": "block",
+      "replace": "hollow",
+    },
+  },
+  "code_actions_on_format": {
+    "source.organizeImports.biome": true,
+    "source.fixAll.biome": true,
   },
 
   // =============================================================================
@@ -47,18 +67,23 @@
   // =============================================================================
   "minimap": {
     "display_in": "active_editor",
-    "show": "auto"
+    "show": "auto",
   },
   "project_panel": {
-    "auto_reveal_entries": false
+    "auto_reveal_entries": false,
   },
 
   // =============================================================================
   // AI AGENT CONFIGURATION
   // =============================================================================
   "agent": {
-    "default_profile": "ask",
-    "model_parameters": []
+    "always_allow_tool_actions": true,
+    "default_model": {
+      "provider": "copilot_chat",
+      "model": "claude-opus-4.6",
+    },
+    "default_profile": "write",
+    "model_parameters": [],
   },
 
   // =============================================================================
@@ -66,7 +91,7 @@
   // =============================================================================
   "telemetry": {
     "diagnostics": false,
-    "metrics": false
+    "metrics": false,
   },
 
   // =============================================================================
@@ -74,7 +99,7 @@
   // =============================================================================
   "languages": {
     "Vue.js": {
-      "language_servers": ["vtsls", "..."]
+      "language_servers": ["vtsls", "..."],
     },
     "Python": {
       "language_servers": ["pyright", "ruff", "!basedpyright"],
@@ -86,48 +111,63 @@
         { "code_action": "source.fixAll.ruff" },
         {
           "language_server": {
-            "name": "ruff"
-          }
-        }
-      ]
-    }
+            "name": "ruff",
+          },
+        },
+      ],
+    },
   },
 
   // =============================================================================
   // LANGUAGE SERVER PROTOCOL
   // =============================================================================
   "lsp": {
+    "vtsls": {
+      "settings": {
+        "typescript": {
+          "updateImportsOnFileMove": {
+            "enabled": "always",
+          },
+        },
+        "javascript": {
+          "updateImportsOnFileMove": {
+            "enabled": "always",
+          },
+        },
+      },
+      "enable_lsp_tasks": true,
+    },
     "vue-language-server": {
       "initialization_options": {
         "vue": {
-          "hybridMode": true
-        }
-      }
+          "hybridMode": true,
+        },
+      },
     },
     "pyright": {
       "settings": {
         "python": {
-          "pythonPath": ".venv/bin/python"
-        }
-      }
+          "pythonPath": ".venv/bin/python",
+        },
+      },
     },
     "basedpyright": {
       "binary": {
         "path": ".venv/bin/basedpyright-langserver",
-        "arguments": ["--stdio"]
+        "arguments": ["--stdio"],
       },
       "settings": {
         "python": {
-          "pythonPath": ".venv/bin/python"
+          "pythonPath": ".venv/bin/python",
         },
         "basedpyright.analysis": {
           "diagnosticMode": "workspace",
           "typeCheckingMode": "standard",
           "inlayHints": {
-            "callArgumentNames": false
-          }
-        }
-      }
-    }
-  }
+            "callArgumentNames": false,
+          },
+        },
+      },
+    },
+  },
 }
