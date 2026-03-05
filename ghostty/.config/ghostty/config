@@ -1,10 +1,13 @@
 theme = dark:Catppuccin Mocha,light:Catppuccin Latte
 command = /opt/homebrew/bin/fish --login --interactive
 macos-option-as-alt = true
-unfocused-split-opacity = .8
+unfocused-split-opacity = .95
 font-size = 14
 adjust-cell-height = 20%
 font-family = "UbuntuMono Nerd Font Mono"
 font-family = "Menlo"
 minimum-contrast = 1.5
-
+keybind = performable:ctrl+h=goto_split:left
+keybind = performable:ctrl+j=goto_split:bottom
+keybind = performable:ctrl+k=goto_split:top
+keybind = performable:ctrl+l=goto_split:right
