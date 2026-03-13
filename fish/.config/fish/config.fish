@@ -34,7 +34,7 @@ set -gx Z_EXCLUDE "^$HOME\$"
 
 fnm env --use-on-cd | source
 
-pyenv init - fish | source
+pyenv init - --no-rehash fish | source
 
 set -gx GPG_TTY (tty)
 set -gx SSH_AUTH_SOCK "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
