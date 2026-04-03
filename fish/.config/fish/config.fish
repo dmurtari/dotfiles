@@ -38,7 +38,6 @@ pyenv init - --no-rehash fish | source
 
 set -gx GPG_TTY (tty)
 set -gx SSH_AUTH_SOCK "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
-source (dirname (status --current-fish-file))/conf.d/secrets.fish
 
 function fish_user_key_bindings
     for mode in insert default visual
@@ -47,5 +46,8 @@ function fish_user_key_bindings
 end
 
 # bun
-set --export BUN_INSTALL "$HOME/.bun"
-set --export PATH $BUN_INSTALL/bin $PATH
+set -gx BUN_INSTALL "$HOME/.bun"
+set -gx PATH $BUN_INSTALL/bin $PATH
+set -gx PATH "$HOME/.emacs.d/bin" $PATH
+set -gx PATH "$HOME/.local/bin" $PATH
+
