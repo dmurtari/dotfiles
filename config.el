@@ -81,6 +81,27 @@
 (setq-default explicit-shell-file-name "/opt/homebrew/bin/fish")
 (window-divider-mode 1)
 
+;; modeline
+(setq doom-modeline-icon t)
+(setq doom-modeline-major-mode-icon t)
+(setq doom-modeline-lsp-icon t)
+(setq doom-modeline-major-mode-color-icon t)
+
+;; send files to trash instead of fully deleting
+(setq delete-by-moving-to-trash t)
+;; save automatically
+(setq auto-save-default t)
+
+;; optimizations
+(setq gcmh-idle-delay 5)
+(setq gcmh-high-cons-threshold (* 1024 1024 1024))
+
+;; speed of which-key popup
+(setq which-key-idle-delay 0.2)
+
+;; show cursor in vterm
+(advice-add #'vterm--redraw :around (lambda (fun &rest args) (let ((cursor-type cursor-type)) (apply fun args))))
+
 ;; accept completion from copilot and fallback to company
 (use-package! copilot
   :hook (prog-mode . copilot-mode)
@@ -112,5 +133,3 @@
   (:prefix-map ("l" . "assistant")
    :desc "Open claude" "c" #'claude-code-ide
    :desc "Send text to claude" "s" #'claude-code-ide-insert-at-mentioned))
-
-(add-hook 'doom-first-buffer-hook #'+treemacs/toggle)
