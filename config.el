@@ -98,3 +98,5 @@
   (:prefix-map ("l" . "assistant")
    :desc "Open claude" "c" #'claude-code-ide
    :desc "Send text to claude" "s" #'claude-code-ide-insert-at-mentioned))
+
+(add-hook 'doom-first-buffer-hook #'+treemacs/toggle)
