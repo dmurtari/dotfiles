@@ -100,36 +100,54 @@
 (setq which-key-idle-delay 0.2)
 
 ;; show cursor in vterm
-(advice-add #'vterm--redraw :around (lambda (fun &rest args) (let ((cursor-type cursor-type)) (apply fun args))))
+(after! vterm
+  ;; Prevent vterm from hijacking the cursor shape from Evil mode
+  (defadvice! my/vterm-redraw-cursor-fix (fun &rest args)
+    :around #'vterm--redraw
+    (let ((cursor-type cursor-type))
+      (apply fun args))))
 
-;; accept completion from copilot and fallback to company
+;; setup copilot
 (use-package! copilot
   :hook (prog-mode . copilot-mode)
   :bind (:map copilot-completion-map
               ("<tab>" . 'copilot-accept-completion)
-              ("TAB" . 'copilot-accept-completion)
+              ("TAB"   . 'copilot-accept-completion)
               ("C-TAB" . 'copilot-accept-completion-by-word)
-              ("C-<tab>" . 'copilot-accept-completion-by-word)))
-
-(after! (evil copilot)
-  ;; Define the custom function that either accepts the completion or does the default behavior
-  (defun my/copilot-tab-or-default ()
-    (interactive)
-    (if (and (bound-and-true-p copilot-mode)
-             ;; Add any other conditions to check for active copilot suggestions if necessary
-             )
-        (copilot-accept-completion)
-      (evil-insert 1))) ; Default action to insert a tab. Adjust as needed.
-
-  ;; Bind the custom function to <tab> in Evil's insert state
-  (evil-define-key 'insert 'global (kbd "<tab>") 'my/copilot-tab-or-default))
+              ("C-<tab>" . 'copilot-accept-completion-by-word))
+  :config
+  (setq copilot-indent-offset-warning-disable t))
 
 (add-hook 'prog-mode-hook 'copilot-mode)
 
+;; setup gptel
+(after! gptel
+  (setq gptel-backend
+    (gptel-make-anthropic "Company-Claude"
+        :key (lambda () (getenv "ANTHROPIC_AUTH_TOKEN"))
 
-(use-package! claude-code-ide)
+        :host (replace-regexp-in-string
+                "^https?://" ""
+                (or (getenv "ANTHROPIC_BASE_URL") ""))
+
+        :endpoint "/v1/messages"
+
+        :stream t
+        :models '(claude-sonnet-4-6
+                  claude-opus-4-6
+                  claude-haiku-4-5-20251001)))
+
+(setq gptel-model 'claude-sonnet-4-6))
+
+;; setup claude code ide
+(use-package! claude-code-ide
+  :config
+  (setq claude-code-ide-window-width 80)
+  (setq claude-code-ide-terminal-backend 'eat)
+  (claude-code-ide-emacs-tools-setup))
 
 (map! :leader
-  (:prefix-map ("l" . "assistant")
-   :desc "Open claude" "c" #'claude-code-ide
-   :desc "Send text to claude" "s" #'claude-code-ide-insert-at-mentioned))
+      :prefix "o l"
+      :desc "Open claude"         "c" #'claude-code-ide
+      :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
+
