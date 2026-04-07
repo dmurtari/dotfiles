@@ -123,21 +123,21 @@
 ;; setup gptel
 (after! gptel
   (setq gptel-backend
-    (gptel-make-anthropic "Company-Claude"
-        :key (lambda () (getenv "ANTHROPIC_AUTH_TOKEN"))
+        (gptel-make-anthropic "Company-Claude"
+          :key (lambda () (getenv "ANTHROPIC_AUTH_TOKEN"))
 
-        :host (replace-regexp-in-string
-                "^https?://" ""
-                (or (getenv "ANTHROPIC_BASE_URL") ""))
+          :host (replace-regexp-in-string
+                 "^https?://" ""
+                 (or (getenv "ANTHROPIC_BASE_URL") ""))
 
-        :endpoint "/v1/messages"
+          :endpoint "/v1/messages"
 
-        :stream t
-        :models '(claude-sonnet-4-6
-                  claude-opus-4-6
-                  claude-haiku-4-5-20251001)))
+          :stream t
+          :models '(claude-sonnet-4-6
+                    claude-opus-4-6
+                    claude-haiku-4-5-20251001)))
 
-(setq gptel-model 'claude-sonnet-4-6))
+  (setq gptel-model 'claude-sonnet-4-6))
 
 ;; setup claude code ide
 (use-package! claude-code-ide
@@ -151,3 +151,6 @@
       :desc "Open claude"         "c" #'claude-code-ide
       :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
 
+(after! python
+  (define-key python-mode-map (kbd "<tab>") 'python-indent-shift-right)
+  (define-key python-mode-map (kbd "<backtab>") 'python-indent-shift-left))
