@@ -6,3 +6,4 @@ stow ghostty
 stow nvim
 stow zed
 stow helix
+stow doom
