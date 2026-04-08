@@ -86,6 +86,8 @@
 (setq doom-modeline-major-mode-icon t)
 (setq doom-modeline-lsp-icon t)
 (setq doom-modeline-major-mode-color-icon t)
+(setq doom-modeline-buffer-file-name-style 'auto)
+
 
 ;; send files to trash instead of fully deleting
 (setq delete-by-moving-to-trash t)
@@ -143,14 +145,35 @@
 (use-package! claude-code-ide
   :config
   (setq claude-code-ide-window-width 80)
-  (setq claude-code-ide-terminal-backend 'eat)
+  (setq claude-code-ide-terminal-backend 'vterm)
   (claude-code-ide-emacs-tools-setup))
 
 (map! :leader
       :prefix "o l"
-      :desc "Open claude"         "c" #'claude-code-ide
-      :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
+      :desc "open claude"         "c" #'claude-code-ide
+      :desc "send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
 
+;; python config
 (after! python
   (define-key python-mode-map (kbd "<tab>") 'python-indent-shift-right)
   (define-key python-mode-map (kbd "<backtab>") 'python-indent-shift-left))
+
+(setq-hook! 'python-mode-hook +format-with-lsp nil)
+(setq-hook! 'python-mode-hook +format-with 'ruff)
+
+;; vue config
+;; from https://github.com/emacs-lsp/lsp-mode/issues/4838
+(after! lsp-mode
+  (setq lsp-volar-as-add-on t)
+  (setq lsp-clients-typescript-plugins
+        (let ((vue-plugin-path (expand-file-name "../../lib/node_modules/@vue/language-server"
+                                                 (executable-find "vue-language-server"))))
+          (vector
+           `(:name "@vue/typescript-plugin"
+             :location ,vue-plugin-path
+             :languages ["vue"]))))
+
+  (advice-add 'lsp-typescript-javascript-tsx-jsx-activate-p :around
+              (lambda (orig-fn filename &rest args)
+                (or (string-match-p "\\.vue\\'" filename)
+                    (apply orig-fn filename args)))))
