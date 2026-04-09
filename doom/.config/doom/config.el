@@ -101,6 +101,11 @@
 ;; speed of which-key popup
 (setq which-key-idle-delay 0.2)
 
+;; project behavior
+(setq +workspaces-on-switch-project-behavior nil)
+(after! treemacs
+  (treemacs-project-follow-mode 1))
+
 ;; show cursor in vterm
 (after! vterm
   ;; Prevent vterm from hijacking the cursor shape from Evil mode
@@ -150,8 +155,9 @@
 
 (map! :leader
       :prefix "o l"
-      :desc "open claude"         "c" #'claude-code-ide
-      :desc "send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
+      :desc "Open claude menu"    "M" #'claude-code-ide-menu
+      :desc "Open claude"         "c" #'claude-code-ide
+      :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
 
 ;; python config
 (after! python
@@ -177,3 +183,19 @@
               (lambda (orig-fn filename &rest args)
                 (or (string-match-p "\\.vue\\'" filename)
                     (apply orig-fn filename args)))))
+
+(setq-default tab-width 2)
+(setq-default indent-tabs-mode nil)
+
+(after! web-mode
+  (setq web-mode-code-indent-offset 2
+        web-mode-css-indent-offset 2
+        web-mode-markup-indent-offset 2
+        web-mode-script-padding 0
+        web-mode-style-padding 0))
+
+(after! js2-mode
+  (setq js2-basic-offset 2))
+
+(after! typescript-mode
+  (setq typescript-indent-level 2))
