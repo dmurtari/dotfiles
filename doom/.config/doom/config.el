@@ -88,7 +88,6 @@
 (setq doom-modeline-major-mode-color-icon t)
 (setq doom-modeline-buffer-file-name-style 'auto)
 
-
 ;; send files to trash instead of fully deleting
 (setq delete-by-moving-to-trash t)
 ;; save automatically
@@ -104,7 +103,9 @@
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior nil)
 (after! treemacs
-  (treemacs-project-follow-mode 1))
+  (treemacs-project-follow-mode 1)
+  (with-eval-after-load 'treemacs
+    (define-key treemacs-mode-map [mouse-1] #'treemacs-single-click-expand-action)))
 
 ;; show cursor in vterm
 (after! vterm
