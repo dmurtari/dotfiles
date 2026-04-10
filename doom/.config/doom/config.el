@@ -97,9 +97,6 @@
 (setq gcmh-idle-delay 5)
 (setq gcmh-high-cons-threshold (* 1024 1024 1024))
 
-;; speed of which-key popup
-(setq which-key-idle-delay 0.2)
-
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior nil)
 (after! treemacs
