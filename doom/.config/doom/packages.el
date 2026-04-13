@@ -61,3 +61,4 @@
 
 (package! catppuccin-theme)
 (package! eat)
+(package! auto-dark)

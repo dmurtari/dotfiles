@@ -34,6 +34,25 @@
 ;; `load-theme' function. This is the default:
 (setq doom-theme 'catppuccin)
 
+(setq auto-dark-allow-osascript t)
+(use-package auto-dark
+  :ensure t
+  :config
+  (ignore-errors
+    (setq auto-dark-themes '((catppuccin) (catppuccin)))
+
+    (add-hook 'auto-dark-dark-mode-hook
+              (lambda ()
+                (setq catppuccin-flavor 'mocha)
+                (catppuccin-reload)))
+
+    (add-hook 'auto-dark-light-mode-hook
+              (lambda ()
+                (setq catppuccin-flavor 'latte)
+                (catppuccin-reload)))
+
+    (auto-dark-mode 1)))
+
 ;; This determines the style of line numbers in effect. If set to `nil', line
 ;; numbers are disabled. For relative line numbers, set this to `relative'.
 (setq display-line-numbers-type t)
