@@ -101,14 +101,19 @@
 (window-divider-mode 1)
 
 ;; modeline
+(setq doom-modeline-height 35)
 (setq doom-modeline-icon t)
 (setq doom-modeline-major-mode-icon t)
 (setq doom-modeline-lsp-icon t)
 (setq doom-modeline-major-mode-color-icon t)
 (setq doom-modeline-buffer-file-name-style 'auto)
 
+;; ui
+(setq-default line-spacing .3)
+
 ;; send files to trash instead of fully deleting
 (setq delete-by-moving-to-trash t)
+
 ;; save automatically
 (setq auto-save-default t)
 
