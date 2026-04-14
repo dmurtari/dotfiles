@@ -185,9 +185,10 @@
 (after! python
   (define-key python-mode-map (kbd "<tab>") 'python-indent-shift-right)
   (define-key python-mode-map (kbd "<backtab>") 'python-indent-shift-left))
-
-(setq-hook! 'python-mode-hook +format-with-lsp nil)
-(setq-hook! 'python-mode-hook +format-with 'ruff)
+(setq-default python-indent-offset 4)
+(setq lsp-disabled-clients '(basedpyright pylsp))
+(add-hook 'python-mode-hook 'ruff-format-on-save-mode)
+(add-hook 'projectile-after-switch-project-hook 'my/projectile-pyenv-mode-set)
 
 ;; vue config
 ;; from https://github.com/emacs-lsp/lsp-mode/issues/4838
