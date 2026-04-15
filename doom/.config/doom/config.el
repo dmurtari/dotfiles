@@ -101,7 +101,7 @@
 (window-divider-mode 1)
 
 ;; modeline
-(setq doom-modeline-height 35)
+(setq doom-modeline-height 30)
 (setq doom-modeline-icon t)
 (setq doom-modeline-major-mode-icon t)
 (setq doom-modeline-lsp-icon t)
@@ -110,6 +110,8 @@
 
 ;; ui
 (setq-default line-spacing .3)
+(after! lsp-mode
+  (setq lsp-headerline-breadcrumb-enable t))
 
 ;; send files to trash instead of fully deleting
 (setq delete-by-moving-to-trash t)
