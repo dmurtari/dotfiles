@@ -1,4 +1,4 @@
-theme = Catppuccin Mocha
+theme = dark:Catppuccin Mocha,light:Catppuccin Latte
 command = /opt/homebrew/bin/fish --login --interactive
 macos-option-as-alt = true
 unfocused-split-opacity = .95
