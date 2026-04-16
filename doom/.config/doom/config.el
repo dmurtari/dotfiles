@@ -44,12 +44,24 @@
     (add-hook 'auto-dark-dark-mode-hook
               (lambda ()
                 (setq catppuccin-flavor 'mocha)
-                (catppuccin-reload)))
+                (catppuccin-reload)
+
+                (let ((cursor-color "#cdd6f4"))
+                  (setq evil-normal-state-cursor `(box ,cursor-color)
+                        evil-insert-state-cursor `(bar ,cursor-color)
+                        evil-visual-state-cursor `(hollow ,cursor-color))
+                  (set-cursor-color cursor-color))))
 
     (add-hook 'auto-dark-light-mode-hook
               (lambda ()
                 (setq catppuccin-flavor 'latte)
-                (catppuccin-reload)))
+                (catppuccin-reload)
+
+                (let ((cursor-color "#4c4f69"))
+                  (setq evil-normal-state-cursor `(box ,cursor-color)
+                        evil-insert-state-cursor `(bar ,cursor-color)
+                        evil-visual-state-cursor `(hollow ,cursor-color))
+                  (set-cursor-color cursor-color))))
 
     (auto-dark-mode 1)))
 
@@ -111,6 +123,11 @@
 ;; ui
 (setq-default line-spacing .3)
 (after! lsp-mode
+  ;; Ignore massive generated/build directories
+  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.data\\'")
+  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]target\\'")
+  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.git\\'")
+
   (setq lsp-headerline-breadcrumb-enable t))
 
 ;; send files to trash instead of fully deleting
