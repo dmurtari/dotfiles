@@ -9,7 +9,7 @@ source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 # pnpm
 set -gx PNPM_HOME "$HOME/Library/pnpm"
 if not string match -q -- $PNPM_HOME $PATH
-  set -gx PATH "$PNPM_HOME" $PATH
+    set -gx PATH "$PNPM_HOME" $PATH
 end
 # pnpm end
 
@@ -18,14 +18,14 @@ fzf --fish | source
 
 # append empty line after commands
 function postexec_test --on-event fish_postexec
-   echo
+    echo
 end
 
 # my settings
-set fish_cursor_default     block      blink
-set fish_cursor_insert      line       blink
+set fish_cursor_default block blink
+set fish_cursor_insert line blink
 set fish_cursor_replace_one underscore blink
-set fish_cursor_visual      block
+set fish_cursor_visual block
 
 # Set Z variables using HOME variable
 set -gx Z_DATA "$HOME/.local/share/z/data"
@@ -49,5 +49,5 @@ end
 set -gx BUN_INSTALL "$HOME/.bun"
 set -gx PATH $BUN_INSTALL/bin $PATH
 set -gx PATH "$HOME/.emacs.d/bin" $PATH
+set -gx PATH "$HOME/.config/emacs/bin" $PATH
 set -gx PATH "$HOME/.local/bin" $PATH
-
