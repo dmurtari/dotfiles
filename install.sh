@@ -7,3 +7,7 @@ stow nvim
 stow zed
 stow helix
 stow doom
+
+# make npm global directory
+mkdir -p ~/.npm-global
+npm config set prefix ~/.npm-global
