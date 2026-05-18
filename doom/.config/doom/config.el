@@ -130,6 +130,7 @@
 
   (setq lsp-headerline-breadcrumb-enable t))
 
+;; show documentation on hover
 (after! lsp-ui
   (setq lsp-ui-doc-enable t)
   (setq lsp-ui-doc-show-with-cursor t)
@@ -194,17 +195,34 @@
   (setq gptel-model 'claude-sonnet-4-6))
 
 ;; setup claude code ide
-(use-package! claude-code-ide
-  :config
-  (setq claude-code-ide-window-width 80)
-  (setq claude-code-ide-terminal-backend 'vterm)
-  (claude-code-ide-emacs-tools-setup))
+;; (use-package! claude-code-ide
+;;   :config
+;;   (setq claude-code-ide-window-width 80)
+;;   (setq claude-code-ide-terminal-backend 'vterm)
+;;   (claude-code-ide-emacs-tools-setup))
 
-(map! :leader
-      :prefix "o l"
-      :desc "Open claude menu"    "M" #'claude-code-ide-menu
-      :desc "Open claude"         "c" #'claude-code-ide
-      :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
+;; (map! :leader
+;;       :prefix "o l"
+;;       :desc "Open claude menu"    "M" #'claude-code-ide-menu
+;;       :desc "Open claude"         "c" #'claude-code-ide
+;;       :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
+
+;; setup agent-shell
+(use-package! agent-shell
+  :config
+  (setq agent-shell-anthropic-claude-environment
+        (agent-shell-make-environment-variables :inherit-env t))
+
+  ;; Evil state-specific RET behavior: insert mode = newline, normal mode = send
+  (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
+  (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
+
+  ;; Configure *agent-shell-diff* buffers to start in Emacs state
+  (add-hook 'diff-mode-hook
+	    (lambda ()
+	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
+		(evil-emacs-state)))))
+
 
 ;; python config
 (after! python
