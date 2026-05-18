@@ -130,6 +130,12 @@
 
   (setq lsp-headerline-breadcrumb-enable t))
 
+(after! lsp-ui
+  (setq lsp-ui-doc-enable t)
+  (setq lsp-ui-doc-show-with-cursor t)
+  (setq lsp-ui-doc-position 'at-point)
+  (setq lsp-ui-doc-delay 0.5))
+
 ;; send files to trash instead of fully deleting
 (setq delete-by-moving-to-trash t)
 
