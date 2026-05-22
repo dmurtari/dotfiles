@@ -175,40 +175,11 @@
 
 (add-hook 'prog-mode-hook 'copilot-mode)
 
-;; setup gptel
-(after! gptel
-  (setq gptel-backend
-        (gptel-make-anthropic "Company-Claude"
-          :key (lambda () (getenv "ANTHROPIC_AUTH_TOKEN"))
-
-          :host (replace-regexp-in-string
-                 "^https?://" ""
-                 (or (getenv "ANTHROPIC_BASE_URL") ""))
-
-          :endpoint "/v1/messages"
-
-          :stream t
-          :models '(claude-sonnet-4-6
-                    claude-opus-4-6
-                    claude-haiku-4-5-20251001)))
-
-  (setq gptel-model 'claude-sonnet-4-6))
-
-;; setup claude code ide
-;; (use-package! claude-code-ide
-;;   :config
-;;   (setq claude-code-ide-window-width 80)
-;;   (setq claude-code-ide-terminal-backend 'vterm)
-;;   (claude-code-ide-emacs-tools-setup))
-
-;; (map! :leader
-;;       :prefix "o l"
-;;       :desc "Open claude menu"    "M" #'claude-code-ide-menu
-;;       :desc "Open claude"         "c" #'claude-code-ide
-;;       :desc "Send text to claude" "S" #'claude-code-ide-insert-at-mentioned)
-
 ;; setup agent-shell
 (use-package! agent-shell
+  :custom
+  (agent-shell-session-strategy 'prompt)
+
   :config
   (setq agent-shell-anthropic-claude-environment
         (agent-shell-make-environment-variables :inherit-env t))
@@ -219,9 +190,11 @@
 
   ;; Configure *agent-shell-diff* buffers to start in Emacs state
   (add-hook 'diff-mode-hook
-	    (lambda ()
-	      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
-		(evil-emacs-state)))))
+            (lambda ()
+              (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
+                (evil-emacs-state))))
+
+  :ensure t)
 
 
 ;; python config
