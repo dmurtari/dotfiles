@@ -188,6 +188,10 @@
   (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
   (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
 
+  ;; Prevent accidental history navigation while typing multi-line prompts
+  (evil-define-key 'insert agent-shell-mode-map (kbd "<up>") nil)
+  (evil-define-key 'insert agent-shell-mode-map (kbd "<down>") nil)
+
   ;; Configure *agent-shell-diff* buffers to start in Emacs state
   (add-hook 'diff-mode-hook
             (lambda ()
