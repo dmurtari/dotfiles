@@ -161,6 +161,7 @@
     :around #'vterm--redraw
     (let ((cursor-type cursor-type))
       (apply fun args))))
+(setq-hook! 'vterm-mode-hook line-spacing nil)
 
 ;; setup copilot
 (use-package! copilot
@@ -184,15 +185,12 @@
   (setq agent-shell-anthropic-claude-environment
         (agent-shell-make-environment-variables :inherit-env t))
 
-  ;; Evil state-specific RET behavior: insert mode = newline, normal mode = send
   (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
   (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
 
-  ;; Prevent accidental history navigation while typing multi-line prompts
   (evil-define-key 'insert agent-shell-mode-map (kbd "<up>") nil)
   (evil-define-key 'insert agent-shell-mode-map (kbd "<down>") nil)
 
-  ;; Configure *agent-shell-diff* buffers to start in Emacs state
   (add-hook 'diff-mode-hook
             (lambda ()
               (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
