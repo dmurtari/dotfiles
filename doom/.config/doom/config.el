@@ -235,8 +235,16 @@
         web-mode-script-padding 0
         web-mode-style-padding 0))
 
+(after! flycheck
+  (flycheck-add-mode 'javascript-eslint 'web-mode)
+  (flycheck-add-next-checker 'lsp 'javascript-eslint))
+
 (after! js2-mode
   (setq js2-basic-offset 2))
 
 (after! typescript-mode
   (setq typescript-indent-level 2))
+
+;; keybindings
+(map! :leader
+      "g d" #'magit-diff-buffer-file)
