@@ -127,8 +127,11 @@
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.data\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]target\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.git\\'")
+  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\node_modules\\'")
+  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\dist\\'")
 
   (setq lsp-headerline-breadcrumb-enable t))
+(setq lsp-idle-delay 0.5)
 
 ;; show documentation on hover
 (after! lsp-ui
@@ -245,6 +248,11 @@
 (after! typescript-mode
   (setq typescript-indent-level 2))
 
-;; keybindings
+;; git
 (map! :leader
       "g d" #'magit-diff-buffer-file)
+(after! magit
+  ;; set magit to display buffers in the current window
+  (setq magit-display-buffer-function
+        (lambda (buffer)
+          (display-buffer buffer '(display-buffer-same-window)))))
