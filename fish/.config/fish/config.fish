@@ -37,7 +37,7 @@ fnm env --use-on-cd | source
 pyenv init - --no-rehash fish | source
 
 set -gx GPG_TTY (tty)
-set -gx SSH_AUTH_SOCK "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+set -gx SSH_AUTH_SOCK "$HOME/.ssh/proton-pass-agent.sock"
 
 function fish_user_key_bindings
     for mode in insert default visual
