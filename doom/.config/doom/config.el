@@ -239,8 +239,12 @@
         web-mode-style-padding 0))
 
 (after! flycheck
-  (flycheck-add-mode 'javascript-eslint 'web-mode)
-  (flycheck-add-next-checker 'lsp 'javascript-eslint))
+  (flycheck-add-mode 'javascript-eslint 'web-mode))
+
+(after! lsp-diagnostics
+  (advice-add 'lsp-diagnostics--flycheck-enable :after
+              (lambda (&rest _)
+                (flycheck-add-next-checker 'lsp 'javascript-eslint))))
 
 (after! js2-mode
   (setq js2-basic-offset 2))
