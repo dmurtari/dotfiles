@@ -147,8 +147,8 @@
 (setq auto-save-default t)
 
 ;; optimizations
-(setq gcmh-idle-delay 5)
-(setq gcmh-high-cons-threshold (* 1024 1024 1024))
+;; (setq gcmh-idle-delay 5)
+;; (setq gcmh-high-cons-threshold (* 1024 1024 1024))
 
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior nil)
@@ -224,6 +224,7 @@
 
 (after! lsp-mode
   (setq lsp-completion-filter-on-incomplete nil)
+  (require 'lsp-eslint)
 
   ;; vue config
   ;; from https://github.com/emacs-lsp/lsp-mode/issues/4838
@@ -241,6 +242,20 @@
                 (or (string-match-p "\\.vue\\'" filename)
                     (apply orig-fn filename args)))))
 
+(add-hook 'web-mode-hook
+          (lambda ()
+            (when (and buffer-file-name (string-match-p "\\.vue\\'" buffer-file-name))
+              (setq-local +format-with-lsp nil))))
+
+(defun my/apply-eslint-fix-on-save ()
+  (when (and (eq major-mode 'web-mode)
+             buffer-file-name
+             (string-match-p "\\.vue\\'" buffer-file-name)
+             (bound-and-true-p lsp-mode))
+    (lsp-eslint-apply-all-fixes)))
+
+(add-hook 'before-save-hook #'my/apply-eslint-fix-on-save)
+
 (setq-default tab-width 2)
 (setq-default indent-tabs-mode nil)
 
@@ -250,14 +265,6 @@
         web-mode-markup-indent-offset 2
         web-mode-script-padding 0
         web-mode-style-padding 0))
-
-(after! flycheck
-  (flycheck-add-mode 'javascript-eslint 'web-mode))
-
-(after! lsp-diagnostics
-  (advice-add 'lsp-diagnostics--flycheck-enable :after
-              (lambda (&rest _)
-                (flycheck-add-next-checker 'lsp 'javascript-eslint))))
 
 (after! js2-mode
   (setq js2-basic-offset 2))
