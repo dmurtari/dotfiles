@@ -188,6 +188,12 @@
   (setq agent-shell-anthropic-claude-environment
         (agent-shell-make-environment-variables :inherit-env t))
 
+  (setq agent-shell-mcp-servers
+        '(((name . "sentry")
+           (type . "http")
+           (headers . [])
+           (url . "https://mcp.sentry.dev/mcp"))))
+
   (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
   (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
 
@@ -211,9 +217,16 @@
 (add-hook 'python-mode-hook 'ruff-format-on-save-mode)
 (add-hook 'projectile-after-switch-project-hook 'my/projectile-pyenv-mode-set)
 
-;; vue config
-;; from https://github.com/emacs-lsp/lsp-mode/issues/4838
+(setq completion-styles '(orderless basic substring))
+(setq completion-ignore-case t)
+(setq read-buffer-completion-ignore-case t)
+(setq read-file-name-completion-ignore-case t)
+
 (after! lsp-mode
+  (setq lsp-completion-filter-on-incomplete nil)
+
+  ;; vue config
+  ;; from https://github.com/emacs-lsp/lsp-mode/issues/4838
   (setq lsp-volar-as-add-on t)
   (setq lsp-clients-typescript-plugins
         (let ((vue-plugin-path (expand-file-name "../../lib/node_modules/@vue/language-server"
