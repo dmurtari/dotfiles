@@ -275,8 +275,3 @@
 ;; git
 (map! :leader
       "g d" #'magit-diff-buffer-file)
-(after! magit
-  ;; set magit to display buffers in the current window
-  (setq magit-display-buffer-function
-        (lambda (buffer)
-          (display-buffer buffer '(display-buffer-same-window)))))
