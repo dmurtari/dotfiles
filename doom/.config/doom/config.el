@@ -157,6 +157,21 @@
   (with-eval-after-load 'treemacs
     (define-key treemacs-mode-map [mouse-1] #'treemacs-single-click-expand-action)))
 
+;; right sidebar
+(add-to-list 'display-buffer-alist
+             '((derived-mode . vterm-mode)
+               (display-buffer-in-side-window)
+               (side . right)
+               (slot . 0)
+               (window-width . 85)))
+
+(add-to-list 'display-buffer-alist
+             '((derived-mode . agent-shell-mode)
+               (display-buffer-in-side-window)
+               (side . right)
+               (slot . 1)
+               (window-width . 85)))
+
 ;; show cursor in vterm
 (after! vterm
   ;; Prevent vterm from hijacking the cursor shape from Evil mode
@@ -165,15 +180,14 @@
     (let ((cursor-type cursor-type))
       (apply fun args))))
 (setq-hook! 'vterm-mode-hook line-spacing nil)
+(add-hook 'vterm-mode-hook (lambda () (setq-local window-size-fixed 'width)))
 
 ;; setup copilot
 (use-package! copilot
   :hook (prog-mode . copilot-mode)
   :bind (:map copilot-completion-map
-              ("<tab>" . 'copilot-accept-completion)
-              ("TAB"   . 'copilot-accept-completion)
-              ("C-TAB" . 'copilot-accept-completion-by-word)
-              ("C-<tab>" . 'copilot-accept-completion-by-word))
+              ("C-<tab>" . 'copilot-accept-completion)
+              ("C-TAB"   . 'copilot-accept-completion))
   :config
   (setq copilot-indent-offset-warning-disable t))
 
@@ -204,6 +218,8 @@
             (lambda ()
               (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
                 (evil-emacs-state))))
+
+  (add-hook 'agent-shell-mode-hook (lambda () (setq-local window-size-fixed 'width)))
 
   :ensure t)
 
