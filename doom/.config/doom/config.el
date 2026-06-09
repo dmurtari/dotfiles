@@ -174,6 +174,11 @@
 
 ;; show cursor in vterm
 (after! vterm
+  ;; Make M-backspace and M-DEL send the correct sequence to delete the previous word in vterm
+  (map! :map vterm-mode-map
+        :i "<M-backspace>" (lambda () (interactive) (vterm-send-string "\e\x7f"))
+        :i "M-DEL"         (lambda () (interactive) (vterm-send-string "\e\x7f")))
+
   ;; Prevent vterm from hijacking the cursor shape from Evil mode
   (defadvice! my/vterm-redraw-cursor-fix (fun &rest args)
     :around #'vterm--redraw
