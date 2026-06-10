@@ -152,6 +152,10 @@
 
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior nil)
+(after! projectile
+  (setq projectile-indexing-method 'alien)
+  (setq projectile-sort-order 'recently-active)
+  (setq projectile-enable-caching t))
 (after! treemacs
   (treemacs-project-follow-mode 1)
   (with-eval-after-load 'treemacs
@@ -171,6 +175,9 @@
                (side . right)
                (slot . 1)
                (window-width . 85)))
+
+;; (set-popup-rule! "^\\*vterm" :ignore t)
+;; (set-popup-rule! "^\\*agent-shell" :ignore t)
 
 ;; show cursor in vterm
 (after! vterm
@@ -236,7 +243,6 @@
 (setq-default python-indent-offset 4)
 (setq lsp-disabled-clients '(basedpyright pylsp))
 (add-hook 'python-mode-hook 'ruff-format-on-save-mode)
-(add-hook 'projectile-after-switch-project-hook 'my/projectile-pyenv-mode-set)
 
 (setq completion-styles '(orderless basic substring))
 (setq completion-ignore-case t)
