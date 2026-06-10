@@ -146,10 +146,6 @@
 ;; save automatically
 (setq auto-save-default t)
 
-;; optimizations
-;; (setq gcmh-idle-delay 5)
-;; (setq gcmh-high-cons-threshold (* 1024 1024 1024))
-
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior nil)
 (after! projectile
@@ -160,6 +156,8 @@
   (treemacs-project-follow-mode 1)
   (with-eval-after-load 'treemacs
     (define-key treemacs-mode-map [mouse-1] #'treemacs-single-click-expand-action)))
+(after! orderless
+  (setq orderless-smart-case nil))
 
 ;; right sidebar
 (add-to-list 'display-buffer-alist
@@ -175,9 +173,6 @@
                (side . right)
                (slot . 1)
                (window-width . 85)))
-
-;; (set-popup-rule! "^\\*vterm" :ignore t)
-;; (set-popup-rule! "^\\*agent-shell" :ignore t)
 
 ;; show cursor in vterm
 (after! vterm
