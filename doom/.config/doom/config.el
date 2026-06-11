@@ -160,19 +160,38 @@
   (setq orderless-smart-case nil))
 
 ;; right sidebar
+(after! vterm
+  (set-popup-rule! "^\\*vterm" :ignore t))
+
+(after! agent-shell
+  (set-popup-rule! "^\\*agent-shell" :ignore t))
+
+(defun my/vterm-buffer-p (buf _action)
+  (with-current-buffer buf (derived-mode-p 'vterm-mode)))
+
+(defun my/agent-shell-buffer-p (buf _action)
+  (with-current-buffer buf (derived-mode-p 'agent-shell-mode)))
+
 (add-to-list 'display-buffer-alist
-             '((derived-mode . vterm-mode)
+             `(my/vterm-buffer-p
                (display-buffer-in-side-window)
                (side . right)
                (slot . 0)
-               (window-width . 85)))
+               (window-width . 85)
+               (window-parameters . ((no-delete-other-windows . t)
+                                     (no-other-window . nil)))))
 
 (add-to-list 'display-buffer-alist
-             '((derived-mode . agent-shell-mode)
+             `(my/agent-shell-buffer-p
                (display-buffer-in-side-window)
                (side . right)
                (slot . 1)
-               (window-width . 85)))
+               (window-width . 85)
+               (window-parameters . ((no-delete-other-windows . t)
+                                     (no-other-window . nil)))))
+
+(add-hook 'vterm-mode-hook (lambda () (setq-local window-size-fixed nil)))
+(add-hook 'agent-shell-mode-hook (lambda () (setq-local window-size-fixed nil)))
 
 ;; show cursor in vterm
 (after! vterm
@@ -187,7 +206,6 @@
     (let ((cursor-type cursor-type))
       (apply fun args))))
 (setq-hook! 'vterm-mode-hook line-spacing nil)
-(add-hook 'vterm-mode-hook (lambda () (setq-local window-size-fixed 'width)))
 
 ;; setup copilot
 (use-package! copilot
@@ -225,9 +243,6 @@
             (lambda ()
               (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
                 (evil-emacs-state))))
-
-  (add-hook 'agent-shell-mode-hook (lambda () (setq-local window-size-fixed 'width)))
-
   :ensure t)
 
 
