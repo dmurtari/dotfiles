@@ -159,39 +159,29 @@
 (after! orderless
   (setq orderless-smart-case nil))
 
-;; right sidebar
+;; right sidebar: vterm (top) and agent-shell (below) in an 85-col right side window
 (after! vterm
-  (set-popup-rule! "^\\*vterm" :ignore t))
+  (set-popup-rule! "^\\*\\(?:vterm\\|doom:vterm-popup\\)"
+    :side 'right :size 85 :slot 0 :vslot 0
+    :select t :quit nil :ttl nil :modeline t))
 
 (after! agent-shell
-  (set-popup-rule! "^\\*agent-shell" :ignore t))
+  (set-popup-rule! "^\\*agent-shell"
+    :side 'right :size 85 :slot 1 :vslot 0
+    :select t :quit nil :ttl nil :modeline t))
 
-(defun my/vterm-buffer-p (buf _action)
-  (with-current-buffer buf (derived-mode-p 'vterm-mode)))
+(defun my/vterm-new ()
+  (interactive)
+  (let* ((index (cl-loop for i from 1
+                         unless (get-buffer (format "*vterm-%d*" i))
+                         return i))
+         (buf (get-buffer-create (format "*vterm-%d*" index))))
+    (with-current-buffer buf
+      (unless (derived-mode-p 'vterm-mode)
+        (vterm-mode)))
+    (display-buffer buf)))
 
-(defun my/agent-shell-buffer-p (buf _action)
-  (with-current-buffer buf (derived-mode-p 'agent-shell-mode)))
-
-(add-to-list 'display-buffer-alist
-             `(my/vterm-buffer-p
-               (display-buffer-in-side-window)
-               (side . right)
-               (slot . 0)
-               (window-width . 85)
-               (window-parameters . ((no-delete-other-windows . t)
-                                     (no-other-window . nil)))))
-
-(add-to-list 'display-buffer-alist
-             `(my/agent-shell-buffer-p
-               (display-buffer-in-side-window)
-               (side . right)
-               (slot . 1)
-               (window-width . 85)
-               (window-parameters . ((no-delete-other-windows . t)
-                                     (no-other-window . nil)))))
-
-(add-hook 'vterm-mode-hook (lambda () (setq-local window-size-fixed nil)))
-(add-hook 'agent-shell-mode-hook (lambda () (setq-local window-size-fixed nil)))
+(map! :leader "o T"   #'my/vterm-new)
 
 ;; show cursor in vterm
 (after! vterm
