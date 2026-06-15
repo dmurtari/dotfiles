@@ -166,7 +166,9 @@
     :select t :quit nil :ttl nil :modeline t))
 
 (after! agent-shell
-  (set-popup-rule! "^\\*agent-shell"
+  (set-popup-rule! (lambda (buf _action)
+                     (eq (buffer-local-value 'major-mode (get-buffer buf))
+                         'agent-shell-mode))
     :side 'right :size 85 :slot 1 :vslot 0
     :select t :quit nil :ttl nil :modeline t))
 
@@ -201,8 +203,8 @@
 (use-package! copilot
   :hook (prog-mode . copilot-mode)
   :bind (:map copilot-completion-map
-              ("C-<tab>" . 'copilot-accept-completion)
-              ("C-TAB"   . 'copilot-accept-completion))
+              ("C-f" . 'copilot-accept-completion)
+              ("C-f"   . 'copilot-accept-completion))
   :config
   (setq copilot-indent-offset-warning-disable t))
 
