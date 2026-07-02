@@ -122,7 +122,7 @@
 (setq doom-modeline-buffer-file-name-style 'auto)
 
 ;; ui
-(setq-default line-spacing .3)
+(setq-default line-spacing .2)
 (after! lsp-mode
   ;; Ignore massive generated/build directories
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.data\\'")

@@ -11,3 +11,6 @@ stow doom
 # make npm global directory
 mkdir -p ~/.npm-global
 npm config set prefix ~/.npm-global
+
+# make emacs font rendering pretty on mac
+defaults write org.gnu.Emacs AppleFontSmoothing -int 0
