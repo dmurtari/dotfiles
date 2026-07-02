@@ -34,6 +34,9 @@
 ;; `load-theme' function. This is the default:
 (setq doom-theme 'catppuccin)
 
+(setq! package-native-compile t)
+(setq! native-comp-jit-compilation nil)
+
 (setq auto-dark-allow-osascript t)
 (use-package auto-dark
   :ensure t
