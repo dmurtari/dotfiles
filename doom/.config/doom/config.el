@@ -134,7 +134,8 @@
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\node_modules\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\dist\\'")
 
-  (setq lsp-headerline-breadcrumb-enable t))
+  (setq lsp-headerline-breadcrumb-enable t)
+  (setq lsp-headerline-breadcrumb-icons-enable nil))
 (setq lsp-idle-delay 0.5)
 
 ;; show documentation on hover
