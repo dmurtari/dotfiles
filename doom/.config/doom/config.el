@@ -111,7 +111,6 @@
 ;; Configure for fish shell
 (setq shell-file-name (executable-find "bash"))
 
-(setq-default vterm-shell "/opt/homebrew/bin/fish")
 (setq-default explicit-shell-file-name "/opt/homebrew/bin/fish")
 (setenv "SSH_AUTH_SOCK" (expand-file-name "~/.ssh/proton-pass-agent.sock"))
 (window-divider-mode 1)
@@ -164,9 +163,9 @@
 (after! orderless
   (setq orderless-smart-case nil))
 
-;; right sidebar: vterm (top) and agent-shell (below) in an 85-col right side window
-(after! vterm
-  (set-popup-rule! "^\\*\\(?:vterm\\|doom:vterm-popup\\)"
+;; right sidebar
+(after! ghostel
+  (set-popup-rule! "^\\*\\(?:ghostel\\|doom:ghostel-popup\\)"
     :side 'right :size 85 :slot 0 :vslot 0
     :select t :quit nil :ttl nil :modeline t))
 
@@ -177,32 +176,25 @@
     :side 'right :size 85 :slot 1 :vslot 0
     :select t :quit nil :ttl nil :modeline t))
 
-(defun my/vterm-new ()
+;; (defun my/ghostel-new ()
+;;   (interactive)
+;;   (let* ((index (cl-loop for i from 1
+;;                          unless (get-buffer (format "*ghostel-%d*" i))
+;;                          return i))
+;;          (buf (get-buffer-create (format "*ghostel-%d*" index))))
+;;     (with-current-buffer buf
+;;       (unless (derived-mode-p 'ghostel-mode)
+;;         (ghostel-mode)))
+;;     (display-buffer buf)))
+(defun my/ghostel-new ()
   (interactive)
   (let* ((index (cl-loop for i from 1
-                         unless (get-buffer (format "*vterm-%d*" i))
+                         unless (get-buffer (format "*ghostel-%d*" i))
                          return i))
-         (buf (get-buffer-create (format "*vterm-%d*" index))))
-    (with-current-buffer buf
-      (unless (derived-mode-p 'vterm-mode)
-        (vterm-mode)))
-    (display-buffer buf)))
+         (ghostel-buffer-name (format "*ghostel-%d*" index)))
+    (ghostel)))
 
-(map! :leader "o T"   #'my/vterm-new)
-
-;; show cursor in vterm
-(after! vterm
-  ;; Make M-backspace and M-DEL send the correct sequence to delete the previous word in vterm
-  (map! :map vterm-mode-map
-        :i "<M-backspace>" (lambda () (interactive) (vterm-send-string "\e\x7f"))
-        :i "M-DEL"         (lambda () (interactive) (vterm-send-string "\e\x7f")))
-
-  ;; Prevent vterm from hijacking the cursor shape from Evil mode
-  (defadvice! my/vterm-redraw-cursor-fix (fun &rest args)
-    :around #'vterm--redraw
-    (let ((cursor-type cursor-type))
-      (apply fun args))))
-(setq-hook! 'vterm-mode-hook line-spacing nil)
+(map! :leader "o T"   #'my/ghostel-new)
 
 ;; setup copilot
 (use-package! copilot
@@ -309,3 +301,4 @@
 ;; git
 (map! :leader
       "g d" #'magit-diff-buffer-file)
+
