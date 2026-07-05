@@ -318,3 +318,5 @@
 (after! web-mode
   (setq web-mode-engines-alist
         '(("django" . "/templates/.*\\.html\\'"))))
+
+(set-formatter! 'djangofmt '("djangofmt" "--indent-width" "2" filepath))
