@@ -176,16 +176,6 @@
     :side 'right :size 85 :slot 1 :vslot 0
     :select t :quit nil :ttl nil :modeline t))
 
-;; (defun my/ghostel-new ()
-;;   (interactive)
-;;   (let* ((index (cl-loop for i from 1
-;;                          unless (get-buffer (format "*ghostel-%d*" i))
-;;                          return i))
-;;          (buf (get-buffer-create (format "*ghostel-%d*" index))))
-;;     (with-current-buffer buf
-;;       (unless (derived-mode-p 'ghostel-mode)
-;;         (ghostel-mode)))
-;;     (display-buffer buf)))
 (defun my/ghostel-new ()
   (interactive)
   (let* ((index (cl-loop for i from 1
@@ -195,6 +185,24 @@
     (ghostel)))
 
 (map! :leader "o T"   #'my/ghostel-new)
+
+(defun my/set-window-width (window width)
+  (when (window-live-p window)
+    (let ((delta (- width (window-width window))))
+      (unless (zerop delta)
+        (window-resize window delta t)))))
+
+(defun my/reset-sidebar-width ()
+  (interactive)
+  (if-let* ((win (car (cl-remove-if-not
+                       (lambda (w)
+                         (string-match-p "^\\*\\(?:ghostel\\|doom:ghostel-popup\\|agent-shell\\)"
+                                         (buffer-name (window-buffer w))))
+                       (window-list)))))
+      (my/set-window-width win 85)
+    (message "no window to resize")))
+
+(map! :leader "o =" #'my/reset-sidebar-width)
 
 ;; setup copilot
 (use-package! copilot
@@ -301,4 +309,8 @@
 ;; git
 (map! :leader
       "g d" #'magit-diff-buffer-file)
+
+(after! web-mode
+  (setq web-mode-engines-alist
+        '(("django" . "/templates/.*\\.html\\'"))))
 
