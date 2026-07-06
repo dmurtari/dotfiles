@@ -126,7 +126,6 @@
 ;; ui
 (setq-default line-spacing .2)
 (after! lsp-mode
-  ;; Ignore massive generated/build directories
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.data\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]target\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.git\\'")
@@ -230,12 +229,6 @@
   :config
   (setq agent-shell-anthropic-claude-environment
         (agent-shell-make-environment-variables :inherit-env t))
-
-  (setq agent-shell-mcp-servers
-        '(((name . "sentry")
-           (type . "http")
-           (headers . [])
-           (url . "https://mcp.sentry.dev/mcp"))))
 
   (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
   (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
