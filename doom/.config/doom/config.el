@@ -186,6 +186,13 @@
 
 (map! :leader "o T"   #'my/ghostel-new)
 
+(defun my/open-sidebars ()
+  (interactive)
+  (+treemacs/toggle)
+  (my/ghostel-new))
+
+(map! :leader "o w" #'my/open-sidebars)
+
 (defun my/set-window-width (window width)
   (when (window-live-p window)
     (let ((delta (- width (window-width window))))
