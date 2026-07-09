@@ -183,6 +183,11 @@
          (ghostel-buffer-name (format "*ghostel-%d*" index)))
     (ghostel)))
 
+(after! ghostel
+  (map! :map ghostel-mode-map
+        :i "<M-backspace>" (lambda () (interactive) (ghostel-send-key "backspace" "alt"))
+        :i "M-DEL"         (lambda () (interactive) (ghostel-send-key "backspace" "alt"))))
+
 (map! :leader "o T"   #'my/ghostel-new)
 
 (defun my/open-sidebars ()
@@ -313,4 +318,3 @@
 (after! web-mode
   (setq web-mode-engines-alist
         '(("django" . "/templates/.*\\.html\\'"))))
-
