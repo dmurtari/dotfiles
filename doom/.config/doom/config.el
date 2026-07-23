@@ -286,6 +286,11 @@
             (when (and buffer-file-name (string-match-p "\\.vue\\'" buffer-file-name))
               (setq-local +format-with-lsp nil))))
 
+(after! lsp-mode
+  (let ((go-bin (expand-file-name "~/go/bin")))
+    (add-to-list 'exec-path go-bin)
+    (setenv "PATH" (concat go-bin ":" (getenv "PATH")))))
+
 (defun my/apply-eslint-fix-on-save ()
   (when (and (eq major-mode 'web-mode)
              buffer-file-name
