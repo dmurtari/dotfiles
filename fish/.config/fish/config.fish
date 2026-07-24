@@ -52,3 +52,6 @@ set -gx PATH "$HOME/.emacs.d/bin" $PATH
 set -gx PATH "$HOME/.config/emacs/bin" $PATH
 set -gx PATH "$HOME/.local/bin" $PATH
 set -gx PATH "$HOME/.npm-global/bin" $PATH
+
+# go
+set -x -U GOPATH $HOME/go
