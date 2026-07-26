@@ -162,21 +162,69 @@
 (after! orderless
   (setq orderless-smart-case nil))
 
-;; right sidebar
-(after! ghostel
-  (set-popup-rule! "^\\*\\(?:ghostel\\|doom:ghostel-popup\\)"
-    :side 'right :size 85 :slot 0 :vslot 0
-    :select t :quit nil :ttl nil :modeline t))
+;; sidebars: toggleable between a stacked right layout and a bottom layout
+;; split into left (ghostel) / right (agent-shell)
 
-(after! agent-shell
-  (set-popup-rule! (lambda (buf _action)
-                     (eq (buffer-local-value 'major-mode (get-buffer buf))
-                         'agent-shell-mode))
-    :side 'right :size 85 :slot 1 :vslot 0
-    :select t :quit nil :ttl nil :modeline t))
+(defconst my/ghostel-popup-regexp "^\\*\\(?:ghostel\\|doom:ghostel-popup\\)")
+
+(defun my/agent-shell-popup-p (buf _action)
+  (eq (buffer-local-value 'major-mode (get-buffer buf))
+      'agent-shell-mode))
+
+(defun my/sidebar-buffer-p (buf)
+  "Is BUF one of our ghostel/agent-shell sidebar buffers?"
+  (let ((name (if (bufferp buf) (buffer-name buf) buf)))
+    (or (string-match-p my/ghostel-popup-regexp name)
+        (eq (buffer-local-value 'major-mode (get-buffer name)) 'agent-shell-mode))))
+
+(defvar my/sidebar-layout 'right
+  "Current sidebar layout: `right' (stacked) or `bottom' (split left/right).")
+
+(defun my/apply-sidebar-popup-rules (layout)
+  (setq display-buffer-alist
+        (cl-remove-if
+         (lambda (entry)
+           (let ((pred (car entry)))
+             (or (equal pred my/ghostel-popup-regexp)
+                 (eq pred #'my/agent-shell-popup-p))))
+         display-buffer-alist))
+  (pcase layout
+    ('right
+     (set-popup-rule! my/ghostel-popup-regexp
+       :side 'right :size 85 :slot 0 :vslot 0
+       :select t :quit nil :ttl nil :modeline t)
+     (set-popup-rule! #'my/agent-shell-popup-p
+       :side 'right :size 85 :slot 1 :vslot 0
+       :select t :quit nil :ttl nil :modeline t))
+    ('bottom
+     (set-popup-rule! my/ghostel-popup-regexp
+       :side 'bottom :height 0.35 :width 0.5 :slot 1 :vslot 100
+       :select t :quit nil :ttl nil :modeline t)
+     (set-popup-rule! #'my/agent-shell-popup-p
+       :side 'bottom :height 0.35 :width 0.5 :slot 2 :vslot 100
+       :select t :quit nil :ttl nil :modeline t))))
+
+(after! ghostel (my/apply-sidebar-popup-rules my/sidebar-layout))
+(after! agent-shell (my/apply-sidebar-popup-rules my/sidebar-layout))
+
+(defun my/toggle-sidebar-layout ()
+  (interactive)
+  (let* ((new-layout (if (eq my/sidebar-layout 'right) 'bottom 'right))
+         (open-buffers (cl-remove-if-not #'my/sidebar-buffer-p (buffer-list))))
+    (dolist (buf open-buffers)
+      (when-let* ((win (get-buffer-window buf 0)))
+        (delete-window win)))
+    (my/apply-sidebar-popup-rules new-layout)
+    (setq my/sidebar-layout new-layout)
+    (dolist (buf open-buffers)
+      (display-buffer buf))
+    (message "Sidebar layout: %s" new-layout)))
+
+(map! :leader "o l" #'my/toggle-sidebar-layout)
 
 (defun my/ghostel-new ()
   (interactive)
+  (require 'ghostel)
   (let* ((index (cl-loop for i from 1
                          unless (get-buffer (format "*ghostel-%d*" i))
                          return i))
@@ -330,9 +378,8 @@
           ("go"     . "\\.tmpl\\'")
           ("go"     . "\\.gotmpl\\'"))))
 
-(add-hook 'go-mode-hook
-          (lambda ()
-            (setq tab-width 4)))
+(dolist (hook '(go-mode-hook go-ts-mode-hook))
+  (add-hook hook (lambda () (setq tab-width 4))))
 
 (after! lsp-mode
   (add-to-list 'lsp-language-id-configuration '("\\.tmpl\\'" . "html"))
