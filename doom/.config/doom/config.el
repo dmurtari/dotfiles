@@ -386,5 +386,24 @@
   (add-to-list 'lsp-language-id-configuration '("\\.gotmpl\\'" . "html")))
 
 (after! apheleia
-  (add-to-list 'apheleia-mode-alist '("\\.tmpl\\'" . prettier-html))
-  (add-to-list 'apheleia-mode-alist '("\\.gotmpl\\'" . prettier-html)))
+  (setf (alist-get 'gotmplfmt apheleia-formatters)
+        '("gotmplfmt"))
+
+  (defun my/go-template-file-p ()
+    (and buffer-file-name
+         (string-match-p "\\.\\(go\\)?tmpl\\'" buffer-file-name)))
+
+  (defun my/use-gotmplfmt-for-go-templates ()
+    (when (my/go-template-file-p)
+      (setq-local +format-with-lsp nil)
+      (setq-local +format-with 'gotmplfmt)))
+
+  (defun my/apheleia-get-formatters-for-go-templates (orig-fn &optional interactive)
+    (if (my/go-template-file-p)
+        '(gotmplfmt)
+      (funcall orig-fn interactive)))
+
+  (add-hook 'web-mode-hook #'my/use-gotmplfmt-for-go-templates 90)
+  (add-hook 'hack-local-variables-hook #'my/use-gotmplfmt-for-go-templates)
+  (advice-remove 'apheleia--get-formatters #'my/apheleia-get-formatters-for-go-templates)
+  (advice-add 'apheleia--get-formatters :around #'my/apheleia-get-formatters-for-go-templates))
