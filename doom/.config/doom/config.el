@@ -320,8 +320,24 @@
 (map! :leader
       "g d" #'magit-diff-buffer-file)
 
+;; Go html/template files
+(add-to-list 'auto-mode-alist '("\\.tmpl\\'" . web-mode))
+(add-to-list 'auto-mode-alist '("\\.gotmpl\\'" . web-mode))
+
 (after! web-mode
   (setq web-mode-engines-alist
-        '(("django" . "/templates/.*\\.html\\'"))))
+        '(("django" . "/templates/.*\\.html\\'")
+          ("go"     . "\\.tmpl\\'")
+          ("go"     . "\\.gotmpl\\'"))))
 
-(set-formatter! 'djangofmt '("djangofmt" "--indent-width" "2" filepath))
+(add-hook 'go-mode-hook
+          (lambda ()
+            (setq tab-width 4)))
+
+(after! lsp-mode
+  (add-to-list 'lsp-language-id-configuration '("\\.tmpl\\'" . "html"))
+  (add-to-list 'lsp-language-id-configuration '("\\.gotmpl\\'" . "html")))
+
+(after! apheleia
+  (add-to-list 'apheleia-mode-alist '("\\.tmpl\\'" . prettier-html))
+  (add-to-list 'apheleia-mode-alist '("\\.gotmpl\\'" . prettier-html)))
