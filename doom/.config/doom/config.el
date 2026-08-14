@@ -126,11 +126,22 @@
 ;; ui
 (setq-default line-spacing .2)
 (after! lsp-mode
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.data\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]target\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.git\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\node_modules\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\dist\\'")
+  (setq lsp-enable-file-watchers nil)
+
+  ;; (dolist (dir '("[/\\\\]\\.data\\'"
+  ;;                "[/\\\\]target\\'"
+  ;;                "[/\\\\]\\.git\\'"
+  ;;                "[/\\\\]node_modules\\'"
+  ;;                "[/\\\\]dist\\'"
+  ;;                "[/\\\\]\\.terraform\\'"
+  ;;                "[/\\\\]__pycache__\\'"
+  ;;                "[/\\\\]site-packages\\'"
+  ;;                "[/\\\\][^/\\\\]+\\.dist-info\\'"
+  ;;                "[/\\\\]\\.?venv\\'"
+  ;;                "[/\\\\]\\.\\(ruff\\|mypy\\|pytest\\|ast-grep\\)_cache\\'"
+  ;;                ;; nobita2-core builds Lambda bundles into tf/modules/*/workspace
+  ;;                "[/\\\\]tf[/\\\\]modules[/\\\\][^/\\\\]+[/\\\\]workspace\\'"))
+  ;;   (add-to-list 'lsp-file-watch-ignored-directories dir))
 
   (setq lsp-headerline-breadcrumb-enable t)
   (setq lsp-headerline-breadcrumb-icons-enable nil))
