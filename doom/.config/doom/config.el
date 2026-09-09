@@ -278,12 +278,19 @@
 (use-package! copilot
   :hook (prog-mode . copilot-mode)
   :bind (:map copilot-completion-map
-              ("C-f" . 'copilot-accept-completion)
-              ("C-f"   . 'copilot-accept-completion))
+              ("C-f" . 'copilot-accept-completion))
   :config
   (setq copilot-indent-offset-warning-disable t))
 
 (add-hook 'prog-mode-hook 'copilot-mode)
+
+(after! copilot-nes
+  (let ((accept `(menu-item "" copilot-nes-accept
+                  :filter ,(lambda (cmd)
+                             (when copilot-nes--edit cmd)))))
+    (define-key copilot-nes-mode-map (kbd "C-f") accept)
+    (define-key copilot-nes-mode-map (kbd "TAB") nil)
+    (define-key copilot-nes-mode-map [tab] nil)))
 
 ;; setup agent-shell
 (use-package! agent-shell
