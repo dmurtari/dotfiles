@@ -161,7 +161,7 @@
 (setq auto-save-default t)
 
 ;; project behavior
-(setq +workspaces-on-switch-project-behavior nil)
+(setq +workspaces-on-switch-project-behavior t)
 (after! projectile
   (setq projectile-indexing-method 'alien)
   (setq projectile-sort-order 'recently-active)
@@ -233,14 +233,27 @@
 
 (map! :leader "o l" #'my/toggle-sidebar-layout)
 
+(defun my/ghostel-buffer-name (&optional index)
+  (format "*doom:ghostel-popup%s:%s<%s>*"
+          (if index (format "-%d" index) "")
+          (or (doom-project-name)
+              (file-name-nondirectory (directory-file-name default-directory)))
+          (if (bound-and-true-p persp-mode)
+              (safe-persp-name (get-current-persp))
+            "main")))
+
 (defun my/ghostel-new ()
   (interactive)
   (require 'ghostel)
-  (let* ((index (cl-loop for i from 1
-                         unless (get-buffer (format "*ghostel-%d*" i))
-                         return i))
-         (ghostel-buffer-name (format "*ghostel-%d*" index)))
-    (ghostel)))
+  (let* ((default-directory (or (doom-project-root) default-directory))
+         (ghostel-buffer-name
+          (cl-loop for i from 1
+                   for name = (my/ghostel-buffer-name (unless (= i 1) i))
+                   unless (get-buffer name) return name))
+         (ghostel-buffer-name-function nil))
+    (with-current-buffer (ghostel)
+      (setq-local ghostel-buffer-name-function nil)
+      (current-buffer))))
 
 (after! ghostel
   (map! :map ghostel-mode-map
@@ -249,10 +262,17 @@
 
 (map! :leader "o T"   #'my/ghostel-new)
 
+(defun my/agent-shell-project-buffer ()
+  (when (and (featurep 'agent-shell)
+             (fboundp 'agent-shell-project-buffers))
+    (car (agent-shell-project-buffers))))
+
 (defun my/open-sidebars ()
   (interactive)
   (+treemacs/toggle)
-  (my/ghostel-new))
+  (my/ghostel-new)
+  (when-let* ((buf (my/agent-shell-project-buffer)))
+    (display-buffer buf)))
 
 (map! :leader "o w" #'my/open-sidebars)
 
