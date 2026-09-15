@@ -61,6 +61,4 @@
 (package! agent-shell)
 
 (package! catppuccin-theme)
-(package! eat)
 (package! auto-dark)
-(package! ruff-format)
