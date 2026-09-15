@@ -127,22 +127,6 @@
 (setq-default line-spacing .2)
 (after! lsp-mode
   (setq lsp-enable-file-watchers nil)
-
-  ;; (dolist (dir '("[/\\\\]\\.data\\'"
-  ;;                "[/\\\\]target\\'"
-  ;;                "[/\\\\]\\.git\\'"
-  ;;                "[/\\\\]node_modules\\'"
-  ;;                "[/\\\\]dist\\'"
-  ;;                "[/\\\\]\\.terraform\\'"
-  ;;                "[/\\\\]__pycache__\\'"
-  ;;                "[/\\\\]site-packages\\'"
-  ;;                "[/\\\\][^/\\\\]+\\.dist-info\\'"
-  ;;                "[/\\\\]\\.?venv\\'"
-  ;;                "[/\\\\]\\.\\(ruff\\|mypy\\|pytest\\|ast-grep\\)_cache\\'"
-  ;;                ;; nobita2-core builds Lambda bundles into tf/modules/*/workspace
-  ;;                "[/\\\\]tf[/\\\\]modules[/\\\\][^/\\\\]+[/\\\\]workspace\\'"))
-  ;;   (add-to-list 'lsp-file-watch-ignored-directories dir))
-
   (setq lsp-headerline-breadcrumb-enable t)
   (setq lsp-headerline-breadcrumb-icons-enable nil))
 (setq lsp-idle-delay 0.5)
@@ -168,10 +152,10 @@
   (setq projectile-enable-caching t))
 (after! treemacs
   (treemacs-project-follow-mode 1)
-  (with-eval-after-load 'treemacs
-    (define-key treemacs-mode-map [mouse-1] #'treemacs-single-click-expand-action)))
+  (define-key treemacs-mode-map [mouse-1] #'treemacs-single-click-expand-action))
 (after! orderless
-  (setq orderless-smart-case nil))
+  (setq orderless-smart-case nil)
+  (add-to-list 'completion-styles 'substring t))
 
 ;; sidebars: toggleable between a stacked right layout and a bottom layout
 ;; split into left (ghostel) / right (agent-shell)
@@ -192,13 +176,15 @@
   "Current sidebar layout: `right' (stacked) or `bottom' (split left/right).")
 
 (defun my/apply-sidebar-popup-rules (layout)
-  (setq display-buffer-alist
+  (setq +popup--display-buffer-alist
         (cl-remove-if
          (lambda (entry)
            (let ((pred (car entry)))
              (or (equal pred my/ghostel-popup-regexp)
                  (eq pred #'my/agent-shell-popup-p))))
-         display-buffer-alist))
+         +popup--display-buffer-alist))
+  (when (bound-and-true-p +popup-mode)
+    (setq display-buffer-alist +popup--display-buffer-alist))
   (pcase layout
     ('right
      (set-popup-rule! my/ghostel-popup-regexp
@@ -302,8 +288,6 @@
   :config
   (setq copilot-indent-offset-warning-disable t))
 
-(add-hook 'prog-mode-hook 'copilot-mode)
-
 (after! copilot-nes
   (let ((accept `(menu-item "" copilot-nes-accept
                   :filter ,(lambda (cmd)
@@ -340,9 +324,10 @@
   (define-key python-mode-map (kbd "<backtab>") 'python-indent-shift-left))
 (setq-default python-indent-offset 4)
 (setq lsp-disabled-clients '(basedpyright pylsp))
-(add-hook 'python-mode-hook 'ruff-format-on-save-mode)
+(after! apheleia-formatters
+  (setf (alist-get 'python-mode apheleia-mode-alist) 'ruff
+        (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff))
 
-(setq completion-styles '(orderless basic substring))
 (setq completion-ignore-case t)
 (setq read-buffer-completion-ignore-case t)
 (setq read-file-name-completion-ignore-case t)
@@ -350,41 +335,48 @@
 (after! lsp-mode
   (setq lsp-completion-filter-on-incomplete nil)
   (require 'lsp-eslint)
+  (setq lsp-eslint-working-directories [(directory "packages/ui-vue")])
+  (setq lsp-eslint-run "onSave"))
 
-  ;; vue config
-  ;; from https://github.com/emacs-lsp/lsp-mode/issues/4838
-  (setq lsp-volar-as-add-on t)
-  (setq lsp-clients-typescript-plugins
-        (let ((vue-plugin-path (expand-file-name "../../lib/node_modules/@vue/language-server"
-                                                 (executable-find "vue-language-server"))))
-          (vector
-           `(:name "@vue/typescript-plugin"
-             :location ,vue-plugin-path
-             :languages ["vue"]))))
-
-  (advice-add 'lsp-typescript-javascript-tsx-jsx-activate-p :around
-              (lambda (orig-fn filename &rest args)
-                (or (string-match-p "\\.vue\\'" filename)
-                    (apply orig-fn filename args)))))
-
-(add-hook 'web-mode-hook
-          (lambda ()
-            (when (and buffer-file-name (string-match-p "\\.vue\\'" buffer-file-name))
-              (setq-local +format-with-lsp nil))))
+;; vue config
+(after! lsp-volar
+  ;; Workaround for an lsp-mode bug: `lsp-volar--tsserver-request-handler'
+  ;; forwards the volar server's proxied tsserver requests to the first `ts-ls'
+  ;; workspace in the session. With multiple projects open that is usually
+  ;; another project's tsserver, which has never seen the requested .vue file
+  ;; and answers with "No Project." errors. Route each request to the ts-ls
+  ;; workspace of the project its file belongs to instead.
+  (defun lsp-volar--tsserver-request-handler (volar-workspace params)
+    (-let [[[id command payload]] params]
+      (let* ((file (cond
+                    ((and (vectorp payload) (> (length payload) 0)
+                          (stringp (aref payload 0)))
+                     (aref payload 0))
+                    ((hash-table-p payload) (lsp-get payload :file))))
+             (ts-ls-workspace (or (and file
+                                       (lsp-find-workspace lsp-volar-typescript-server-id file))
+                                  (when-let* ((root (lsp--workspace-root volar-workspace)))
+                                    (lsp-find-workspace lsp-volar-typescript-server-id root)))))
+        (if ts-ls-workspace
+            (with-lsp-workspace ts-ls-workspace
+              (lsp-request-async
+               "workspace/executeCommand"
+               (list :command "typescript.tsserverRequest"
+                     :arguments (vector command payload))
+               (lambda (response)
+                 (let ((body (lsp-get response :body)))
+                   (lsp-volar--send-notify volar-workspace "tsserver/response"
+                                           (vector (vector id body)))))
+               :error-handler
+               (lambda (error-response)
+                 (lsp--warn "tsserver/request async error: %S" error-response))))
+          (lsp--error "[lsp-volar] Could not found `%s' lsp client, lsp-volar would not work without it"
+                      lsp-volar-typescript-server-id))))))
 
 (after! lsp-mode
   (let ((go-bin (expand-file-name "~/go/bin")))
     (add-to-list 'exec-path go-bin)
     (setenv "PATH" (concat go-bin ":" (getenv "PATH")))))
-
-(defun my/apply-eslint-fix-on-save ()
-  (when (and (eq major-mode 'web-mode)
-             buffer-file-name
-             (string-match-p "\\.vue\\'" buffer-file-name)
-             (bound-and-true-p lsp-mode))
-    (lsp-eslint-apply-all-fixes)))
-
-(add-hook 'before-save-hook #'my/apply-eslint-fix-on-save)
 
 (setq-default tab-width 2)
 (setq-default indent-tabs-mode nil)
@@ -423,25 +415,120 @@
   (add-to-list 'lsp-language-id-configuration '("\\.tmpl\\'" . "html"))
   (add-to-list 'lsp-language-id-configuration '("\\.gotmpl\\'" . "html")))
 
-(after! apheleia
-  (setf (alist-get 'gotmplfmt apheleia-formatters)
-        '("gotmplfmt"))
+(defconst my/eslint-flat-config-files
+  '("eslint.config.js" "eslint.config.mjs" "eslint.config.cjs"
+    "eslint.config.ts" "eslint.config.mts" "eslint.config.cts")
+  "File names that mark the root of an ESLint flat-config project.")
 
-  (defun my/go-template-file-p ()
-    (and buffer-file-name
-         (string-match-p "\\.\\(go\\)?tmpl\\'" buffer-file-name)))
+(defun my/eslint-project-dir (file)
+  (when file
+    (locate-dominating-file
+     file
+     (lambda (dir)
+       (cl-some (lambda (name) (file-exists-p (expand-file-name name dir)))
+                my/eslint-flat-config-files)))))
 
-  (defun my/use-gotmplfmt-for-go-templates ()
-    (when (my/go-template-file-p)
-      (setq-local +format-with-lsp nil)
-      (setq-local +format-with 'gotmplfmt)))
+(defun my/eslint-executable (dir)
+  "Return the eslint binary governing DIR, preferring the project's own."
+  (or (when-let* ((bin-dir (locate-dominating-file
+                            (file-name-as-directory dir)
+                            (lambda (d)
+                              (file-executable-p
+                               (expand-file-name "node_modules/.bin/eslint" d))))))
+        (expand-file-name "node_modules/.bin/eslint" bin-dir))
+      (executable-find "eslint")))
 
-  (defun my/apheleia-get-formatters-for-go-templates (orig-fn &optional interactive)
-    (if (my/go-template-file-p)
-        '(gotmplfmt)
-      (funcall orig-fn interactive)))
+(defun my/apheleia-eslint--finish (proc output scratch callback)
+  (let ((status (process-exit-status proc))
+        (text (with-current-buffer output (buffer-string))))
+    (if (> status 1)
+        (funcall callback (cons 'error (string-trim text)))
+      (condition-case err
+          (let ((fixed (alist-get 'output
+                                  (car (json-parse-string text
+                                                          :object-type 'alist
+                                                          :array-type 'list)))))
+            (when fixed
+              (with-current-buffer scratch
+                (erase-buffer)
+                (insert fixed)))
+            (funcall callback nil))
+        (error (funcall callback (cons 'error (error-message-string err))))))))
 
-  (add-hook 'web-mode-hook #'my/use-gotmplfmt-for-go-templates 90)
-  (add-hook 'hack-local-variables-hook #'my/use-gotmplfmt-for-go-templates)
-  (advice-remove 'apheleia--get-formatters #'my/apheleia-get-formatters-for-go-templates)
-  (advice-add 'apheleia--get-formatters :around #'my/apheleia-get-formatters-for-go-templates))
+(cl-defun my/apheleia-format-with-eslint (&key buffer scratch callback &allow-other-keys)
+  (let* ((file (buffer-file-name (or (buffer-base-buffer buffer) buffer)))
+         (dir (my/eslint-project-dir file))
+         (eslint (and dir (my/eslint-executable dir))))
+    (if (not eslint)
+        (funcall callback (cons 'error (format "No eslint found for %s" file)))
+      (let* ((output (generate-new-buffer " *apheleia-eslint-output*"))
+             (default-directory dir)
+             (proc (make-process
+                    :name "apheleia-eslint"
+                    :buffer output
+                    :noquery t
+                    :connection-type 'pipe
+                    :command (list eslint "--stdin" "--stdin-filename" file
+                                   "--fix-dry-run" "--no-warn-ignored"
+                                   "--format" "json")
+                    :sentinel
+                    (lambda (proc _event)
+                      (unless (process-live-p proc)
+                        (unwind-protect
+                            (my/apheleia-eslint--finish proc output scratch callback)
+                          (kill-buffer output)))))))
+        (process-send-string proc (with-current-buffer scratch (buffer-string)))
+        (process-send-eof proc)))))
+
+(defconst my/prettier-config-files
+  '(".prettierrc" ".prettierrc.json" ".prettierrc.json5"
+    ".prettierrc.yml" ".prettierrc.yaml" ".prettierrc.toml"
+    ".prettierrc.js" ".prettierrc.mjs" ".prettierrc.cjs"
+    ".prettierrc.ts" ".prettierrc.mts" ".prettierrc.cts"
+    "prettier.config.js" "prettier.config.mjs" "prettier.config.cjs"
+    "prettier.config.ts" "prettier.config.mts" "prettier.config.cts")
+  "File names that mark a project as formatted by Prettier.")
+
+(defun my/prettier-config-dir-p (dir)
+  "Does DIR hold a Prettier configuration?"
+  (or (cl-some (lambda (name) (file-exists-p (expand-file-name name dir)))
+               my/prettier-config-files)
+      (let ((pkg (expand-file-name "package.json" dir)))
+        (and (file-readable-p pkg)
+             (with-temp-buffer
+               (insert-file-contents pkg)
+               (ignore-errors
+                 (and (alist-get 'prettier
+                                 (json-parse-buffer :object-type 'alist))
+                      t)))))))
+
+(defun my/prettier-project-p (file)
+  (when-let* ((dir (locate-dominating-file file #'my/prettier-config-dir-p)))
+    (let ((root (locate-dominating-file file ".git")))
+      (or (null root)
+          (string-prefix-p (expand-file-name root) (expand-file-name dir))))))
+
+(defun my/use-eslint-as-formatter ()
+  (when (and (bound-and-true-p apheleia-mode)
+             buffer-file-name
+             (string-match-p "\\.\\(?:[cm]?[jt]sx?\\|vue\\)\\'" buffer-file-name)
+             (my/eslint-project-dir buffer-file-name)
+             (not (my/prettier-project-p buffer-file-name)))
+    (setq-local +format-with 'eslint)))
+
+(defun my/go-template-file-p ()
+  "Is this buffer visiting a Go html/template file?"
+  (and buffer-file-name
+       (string-match-p "\\.\\(go\\)?tmpl\\'" buffer-file-name)))
+
+(defun my/use-gotmplfmt-for-go-templates ()
+  "Format Go templates with gotmplfmt rather than web-mode's prettier."
+  (when (my/go-template-file-p)
+    (setq-local +format-with 'gotmplfmt)))
+
+(after! apheleia-formatters
+  (setf (alist-get 'eslint apheleia-formatters) #'my/apheleia-format-with-eslint
+        (alist-get 'gotmplfmt apheleia-formatters) '("gotmplfmt")))
+
+(add-hook 'apheleia-mode-hook #'my/use-eslint-as-formatter)
+(add-hook 'apheleia-mode-hook #'my/use-gotmplfmt-for-go-templates)
