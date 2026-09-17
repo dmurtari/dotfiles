@@ -38,7 +38,6 @@
 (setq! native-comp-jit-compilation nil)
 
 (defun my/catppuccin-set-flavor (flavor cursor-color)
-  "Load catppuccin FLAVOR and set the evil cursors to CURSOR-COLOR."
   (setq catppuccin-flavor flavor)
   (catppuccin-reload)
   (setq evil-normal-state-cursor `(box ,cursor-color)
@@ -149,11 +148,7 @@
   (setq orderless-smart-case nil)
   (add-to-list 'completion-styles 'substring t))
 (after! ws-butler
-  ;; Its after-save pass edits the buffer, which makes apheleia abort its reformat.
   (setq ws-butler-keep-whitespace-before-point nil))
-
-;; sidebars: toggleable between a stacked right layout and a bottom layout
-;; split into left (ghostel) / right (agent-shell)
 
 (defconst my/ghostel-popup-regexp "^\\*\\(?:ghostel\\|doom:ghostel-popup\\)")
 (defconst my/agent-shell-condition '(derived-mode . agent-shell-mode))
@@ -164,6 +159,16 @@
 
 (defvar my/sidebar-layout 'right
   "Current sidebar layout: `right' (stacked) or `bottom' (split left/right).")
+
+(defadvice! my/popup-preserve-slots-a (state)
+  :override #'+popup-alist-from-window-state
+  (let ((params (alist-get 'parameters state)))
+    `((side          . ,(alist-get 'window-side params))
+      (slot          . ,(alist-get 'window-slot params))
+      (vslot         . ,(alist-get 'window-vslot params))
+      (window-width  . ,(alist-get 'total-width state))
+      (window-height . ,(alist-get 'total-height state))
+      (window-parameters ,@params))))
 
 (defun my/apply-sidebar-popup-rules (layout)
   (setq +popup--display-buffer-alist
@@ -281,6 +286,7 @@
 (use-package! agent-shell
   :custom
   (agent-shell-session-strategy 'prompt)
+  (agent-shell-opencode-default-model-id "mapi-openweight/zai.glm-5.3")
 
   :config
   (setq agent-shell-anthropic-claude-environment
@@ -328,17 +334,17 @@
                                     (lsp-find-workspace lsp-volar-typescript-server-id root)))))
         (if ts-ls-workspace
             (with-lsp-workspace ts-ls-workspace
-              (lsp-request-async
-               "workspace/executeCommand"
-               (list :command "typescript.tsserverRequest"
-                     :arguments (vector command payload))
-               (lambda (response)
-                 (let ((body (lsp-get response :body)))
-                   (lsp-volar--send-notify volar-workspace "tsserver/response"
-                                           (vector (vector id body)))))
-               :error-handler
-               (lambda (error-response)
-                 (lsp--warn "tsserver/request async error: %S" error-response))))
+                                (lsp-request-async
+                                 "workspace/executeCommand"
+                                 (list :command "typescript.tsserverRequest"
+                                       :arguments (vector command payload))
+                                 (lambda (response)
+                                   (let ((body (lsp-get response :body)))
+                                     (lsp-volar--send-notify volar-workspace "tsserver/response"
+                                                             (vector (vector id body)))))
+                                 :error-handler
+                                 (lambda (error-response)
+                                   (lsp--warn "tsserver/request async error: %S" error-response))))
           (lsp--error "[lsp-volar] Could not found `%s' lsp client, lsp-volar would not work without it"
                       lsp-volar-typescript-server-id))))))
 
