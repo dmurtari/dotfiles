@@ -334,22 +334,23 @@
                                     (lsp-find-workspace lsp-volar-typescript-server-id root)))))
         (if ts-ls-workspace
             (with-lsp-workspace ts-ls-workspace
-                                (lsp-request-async
-                                 "workspace/executeCommand"
-                                 (list :command "typescript.tsserverRequest"
-                                       :arguments (vector command payload))
-                                 (lambda (response)
-                                   (let ((body (lsp-get response :body)))
-                                     (lsp-volar--send-notify volar-workspace "tsserver/response"
-                                                             (vector (vector id body)))))
-                                 :error-handler
-                                 (lambda (error-response)
-                                   (lsp--warn "tsserver/request async error: %S" error-response))))
+              (lsp-request-async
+               "workspace/executeCommand"
+               (list :command "typescript.tsserverRequest"
+                     :arguments (vector command payload))
+               (lambda (response)
+                 (let ((body (lsp-get response :body)))
+                   (lsp-volar--send-notify volar-workspace "tsserver/response"
+                                           (vector (vector id body)))))
+               :error-handler
+               (lambda (error-response)
+                 (lsp--warn "tsserver/request async error: %S" error-response))))
           (lsp--error "[lsp-volar] Could not found `%s' lsp client, lsp-volar would not work without it"
                       lsp-volar-typescript-server-id))))))
 
 (setq-default tab-width 2)
 (setq-hook! '(go-mode-hook go-ts-mode-hook) tab-width 4)
+(setq-hook! 'go-ts-mode-hook go-ts-mode-indent-offset 4)
 
 ;; Go html/template files
 (add-to-list 'auto-mode-alist '("\\.tmpl\\'" . web-mode))
