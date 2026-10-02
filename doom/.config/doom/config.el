@@ -234,6 +234,7 @@
       (current-buffer))))
 
 (after! ghostel
+  (setq evil-ghostel-escape 'evil)
   (my/apply-sidebar-popup-rules my/sidebar-layout)
   (map! :map ghostel-mode-map
         :i "<M-backspace>" (lambda () (interactive) (ghostel-send-key "backspace" "alt"))
