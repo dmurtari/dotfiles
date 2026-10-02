@@ -7,6 +7,7 @@ stow nvim
 stow zed
 stow helix
 stow doom
+stow tmux
 
 # make npm global directory
 mkdir -p ~/.npm-global
