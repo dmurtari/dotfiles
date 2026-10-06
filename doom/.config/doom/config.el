@@ -200,9 +200,10 @@
 (defun my/toggle-sidebar-layout ()
   (interactive)
   (let* ((new-layout (if (eq my/sidebar-layout 'right) 'bottom 'right))
-         (open-buffers (cl-remove-if-not #'my/sidebar-buffer-p (buffer-list))))
+         (open-buffers (cl-remove-if-not #'my/sidebar-buffer-p
+                                         (mapcar #'window-buffer (window-list)))))
     (dolist (buf open-buffers)
-      (when-let* ((win (get-buffer-window buf 0)))
+      (when-let* ((win (get-buffer-window buf)))
         (delete-window win)))
     (my/apply-sidebar-popup-rules new-layout)
     (setq my/sidebar-layout new-layout)
