@@ -140,6 +140,7 @@
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior t)
 (after! projectile
+  (setq projectile-enable-caching nil)
   (setq projectile-sort-order 'recently-active))
 (after! treemacs
   (treemacs-project-follow-mode 1)
