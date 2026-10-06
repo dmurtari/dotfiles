@@ -282,7 +282,14 @@
                              (when copilot-nes--edit cmd)))))
     (define-key copilot-nes-mode-map (kbd "C-f") accept)
     (define-key copilot-nes-mode-map (kbd "TAB") nil)
-    (define-key copilot-nes-mode-map [tab] nil)))
+    (define-key copilot-nes-mode-map [tab] nil))
+
+  ;; Upstream only checks the response against the version at request time,
+  ;; so a reply that arrives after further edits gets applied at stale positions.
+  (defadvice! my/copilot-nes-drop-stale-response-a (fn response uri version)
+    :around #'copilot-nes--handle-response
+    (when (= version copilot--doc-version)
+      (funcall fn response uri version))))
 
 ;; setup agent-shell
 (use-package! agent-shell
