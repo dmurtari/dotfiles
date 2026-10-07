@@ -35,7 +35,6 @@
 (setq doom-theme 'catppuccin)
 
 (setq! package-native-compile t)
-(setq! native-comp-jit-compilation nil)
 
 (defun my/catppuccin-set-flavor (flavor cursor-color)
   (setq catppuccin-flavor flavor)
@@ -213,14 +212,24 @@
 
 (map! :leader "o L" #'my/toggle-sidebar-layout)
 
-(defun my/ghostel-buffer-name (&optional index)
-  (format "*doom:ghostel-popup%s:%s<%s>*"
-          (if index (format "-%d" index) "")
+(defun my/ghostel-buffer-suffix ()
+  (format "%s<%s>"
           (or (doom-project-name)
               (file-name-nondirectory (directory-file-name default-directory)))
           (if (bound-and-true-p persp-mode)
               (safe-persp-name (get-current-persp))
             "main")))
+
+(defun my/ghostel-buffer-name (&optional index)
+  (format "*doom:ghostel-popup%s:%s*"
+          (if index (format "-%d" index) "")
+          (my/ghostel-buffer-suffix)))
+
+(defun my/ghostel-project-buffers ()
+  (let ((re (format "\\`\\*doom:ghostel-popup\\(?:-[0-9]+\\)?:%s\\*\\'"
+                    (regexp-quote (my/ghostel-buffer-suffix)))))
+    (cl-remove-if-not (lambda (buf) (string-match-p re (buffer-name buf)))
+                      (buffer-list))))
 
 (defun my/ghostel-new ()
   (interactive)
@@ -251,21 +260,35 @@
 
 (defun my/open-sidebars ()
   (interactive)
-  (+treemacs/toggle)
-  (my/ghostel-new)
-  (when-let* ((buf (my/agent-shell-project-buffer)))
-    (display-buffer buf)))
+  (require 'treemacs)
+  (let ((ghostel-bufs (my/ghostel-project-buffers))
+        (agent-buf (my/agent-shell-project-buffer)))
+    (unless (eq (treemacs-current-visibility) 'visible)
+      (save-selected-window (+treemacs/toggle)))
+    (cond ((null ghostel-bufs)
+           (save-selected-window (my/ghostel-new)))
+          ((not (cl-some #'get-buffer-window ghostel-bufs))
+           (save-selected-window (display-buffer (car ghostel-bufs)))))
+    (when (and agent-buf (not (get-buffer-window agent-buf)))
+      (save-selected-window (display-buffer agent-buf)))))
 
 (map! :leader "o w" #'my/open-sidebars)
 
 (defun my/reset-sidebar-width ()
   (interactive)
-  (if-let* ((win (car (cl-remove-if-not
-                       (lambda (w) (my/sidebar-buffer-p (window-buffer w)))
-                       (window-list)))))
-      (let ((delta (- my/sidebar-width (window-width win))))
-        (unless (zerop delta) (window-resize win delta t)))
-    (message "no window to resize")))
+  (let* ((wins (cl-remove-if-not
+                (lambda (w) (my/sidebar-buffer-p (window-buffer w)))
+                (window-list)))
+         (win (car wins))
+         (delta (pcase my/sidebar-layout
+                  ('right (when win (- my/sidebar-width (window-width win))))
+                  ('bottom (when (cdr wins)
+                             (- (/ (+ (window-total-width win)
+                                      (window-total-width (cadr wins)))
+                                   2)
+                                (window-total-width win)))))))
+    (cond ((not delta) (message "no window to resize"))
+          ((not (zerop delta)) (window-resize win delta t)))))
 
 (map! :leader "o =" #'my/reset-sidebar-width)
 
@@ -337,7 +360,7 @@
                     ((and (vectorp payload) (> (length payload) 0)
                           (stringp (aref payload 0)))
                      (aref payload 0))
-                    ((hash-table-p payload) (lsp-get payload :file))))
+                    ((listp payload) (lsp-get payload :file))))
              (ts-ls-workspace (or (and file
                                        (lsp-find-workspace lsp-volar-typescript-server-id file))
                                   (when-let* ((root (lsp--workspace-root volar-workspace)))
@@ -377,11 +400,11 @@
           ("go"     . "\\.tmpl\\'")
           ("go"     . "\\.gotmpl\\'"))))
 
-(after! js2-mode
-  (setq js2-basic-offset 2))
+(after! js
+  (setq js-indent-level 2))
 
-(after! typescript-mode
-  (setq typescript-indent-level 2))
+(after! typescript-ts-mode
+  (setq typescript-ts-mode-indent-offset 2))
 
 ;; git
 (map! :leader
@@ -433,11 +456,13 @@
         (expand-file-name "node_modules/.bin/eslint" bin-dir))
       (executable-find "eslint")))
 
-(defun my/apheleia-eslint--finish (proc output scratch callback)
+(defun my/apheleia-eslint--finish (proc output errors scratch callback)
   (let ((status (process-exit-status proc))
         (text (with-current-buffer output (buffer-string))))
     (if (> status 1)
-        (funcall callback (cons 'error (string-trim text)))
+        (funcall callback (cons 'error (string-trim
+                                        (concat (with-current-buffer errors (buffer-string))
+                                                text))))
       (condition-case err
           (let ((fixed (alist-get 'output
                                   (car (json-parse-string text
@@ -457,10 +482,12 @@
     (if (not eslint)
         (funcall callback (cons 'error (format "No eslint found for %s" file)))
       (let* ((output (generate-new-buffer " *apheleia-eslint-output*"))
+             (errors (generate-new-buffer " *apheleia-eslint-errors*"))
              (default-directory dir)
              (proc (make-process
                     :name "apheleia-eslint"
                     :buffer output
+                    :stderr errors
                     :noquery t
                     :connection-type 'pipe
                     :command (list eslint "--stdin" "--stdin-filename" file
@@ -470,8 +497,12 @@
                     (lambda (proc _event)
                       (unless (process-live-p proc)
                         (unwind-protect
-                            (my/apheleia-eslint--finish proc output scratch callback)
-                          (kill-buffer output)))))))
+                            (my/apheleia-eslint--finish proc output errors scratch callback)
+                          (kill-buffer output)
+                          (kill-buffer errors)))))))
+        (let ((stderr-proc (get-buffer-process errors)))
+          (set-process-sentinel stderr-proc #'ignore)
+          (set-process-query-on-exit-flag stderr-proc nil))
         (process-send-string proc (with-current-buffer scratch (buffer-string)))
         (process-send-eof proc)))))
 
@@ -491,6 +522,10 @@ almost always disables formatting rules."
   (setf (alist-get 'eslint apheleia-formatters) #'my/apheleia-format-with-eslint
         (alist-get 'gotmplfmt apheleia-formatters) '("gotmplfmt")
         (alist-get 'python-mode apheleia-mode-alist) 'ruff
-        (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff))
+        (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff
+        (alist-get 'terraform-mode apheleia-mode-alist) 'terraform))
+
+(setq +format-on-save-disabled-modes
+      (delq 'sql-mode +format-on-save-disabled-modes))
 
 (add-hook 'apheleia-mode-hook #'my/choose-apheleia-formatter)
