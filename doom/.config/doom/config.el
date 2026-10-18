@@ -121,6 +121,7 @@
 
 (after! lsp-mode
   (require 'lsp-eslint)
+  (setq lsp-enable-snippet nil)
   (setq lsp-enable-file-watchers nil)
   (setq lsp-headerline-breadcrumb-enable t)
   (setq lsp-headerline-breadcrumb-icons-enable nil)
