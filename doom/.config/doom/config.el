@@ -246,11 +246,31 @@
       (current-buffer))))
 
 (after! ghostel
-  (setq evil-ghostel-escape 'evil)
+  (setq ghostel-enable-osc52 t)
   (my/apply-sidebar-popup-rules my/sidebar-layout)
   (map! :map ghostel-mode-map
         :i "<M-backspace>" (lambda () (interactive) (ghostel-send-key "backspace" "alt"))
         :i "M-DEL"         (lambda () (interactive) (ghostel-send-key "backspace" "alt"))))
+
+(defvar-local my/ghostel-scroll-pixels 0)
+
+(defadvice! my/ghostel-scroll-by-pixels-a (fn event button)
+  :around #'ghostel--forward-scroll-event
+  (let ((lines (nth 3 event))
+        (pixels (cdr-safe (nth 4 event))))
+    (if (not (and (numberp pixels)
+                  ghostel--term
+                  (ghostel--terminal-input-mode-p)
+                  (cl-some (lambda (mode) (ghostel--mode-enabled ghostel--term mode))
+                           '(1000 1002 1003))))
+        (funcall fn event button)
+      (let* ((step (frame-char-height))
+             (total (+ my/ghostel-scroll-pixels (abs pixels)))
+             (clicks (max lines (floor total step))))
+        (setq my/ghostel-scroll-pixels (max 0 (- total (* clicks step))))
+        (dotimes (_ clicks)
+          (funcall fn event button))
+        t))))
 
 (map! :leader "o T"   #'my/ghostel-new)
 
