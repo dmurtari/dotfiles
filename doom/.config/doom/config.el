@@ -252,6 +252,12 @@
         :i "<M-backspace>" (lambda () (interactive) (ghostel-send-key "backspace" "alt"))
         :i "M-DEL"         (lambda () (interactive) (ghostel-send-key "backspace" "alt"))))
 
+(after! evil-ghostel
+  (setq evil-ghostel-escape 'evil)
+  (map! :map evil-ghostel-mode-map
+        "C-c <escape>" (lambda () (interactive) (ghostel-send-key "escape"))
+        :i "S-<return>" (lambda () (interactive) (ghostel-send-key "return" "shift"))))
+
 (defvar-local my/ghostel-scroll-pixels 0)
 
 (defadvice! my/ghostel-scroll-by-pixels-a (fn event button)
