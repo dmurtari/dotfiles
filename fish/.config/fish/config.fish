@@ -36,6 +36,9 @@ fnm env --use-on-cd | source
 
 pyenv init - --no-rehash fish | source
 
+set -gx EDITOR emacsclient
+set -gx ALTERNATE_EDITOR nvim
+
 set -gx GPG_TTY (tty)
 set -gx SSH_AUTH_SOCK "$HOME/.ssh/proton-pass-agent.sock"
 
