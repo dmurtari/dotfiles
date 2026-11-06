@@ -118,6 +118,9 @@
 
 ;; ui
 (setq-default line-spacing .2)
+(map! "C-<wheel-up>"   #'ignore
+      "C-<wheel-down>" #'ignore
+      "<pinch>"        #'ignore)
 
 (after! lsp-mode
   (require 'lsp-eslint)
