@@ -157,6 +157,7 @@
 (defconst my/ghostel-popup-regexp "^\\*\\(?:ghostel\\|doom:ghostel-popup\\)")
 (defconst my/agent-shell-condition '(derived-mode . agent-shell-mode))
 (defconst my/sidebar-width 85)
+(defconst my/sidebar-wide-width 125)
 
 (defun my/sidebar-buffer-p (buf)
   (buffer-match-p `(or ,my/ghostel-popup-regexp ,my/agent-shell-condition) buf))
@@ -301,6 +302,17 @@
           ((not (zerop delta)) (window-resize win delta t)))))
 
 (map! :leader "o =" #'my/reset-sidebar-width)
+
+(defun my/widen-sidebar ()
+  (interactive)
+  (let ((win (cl-find-if (lambda (w) (my/sidebar-buffer-p (window-buffer w)))
+                         (window-list))))
+    (cond ((not (eq my/sidebar-layout 'right))
+           (message "sidebar is not on the right"))
+          ((not win) (message "no window to resize"))
+          (t (window-resize win (- my/sidebar-wide-width (window-width win)) t)))))
+
+(map! :leader "o +" #'my/widen-sidebar)
 
 ;; setup copilot
 (use-package! copilot
