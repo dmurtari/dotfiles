@@ -142,6 +142,7 @@
 
 ;; project behavior
 (setq +workspaces-on-switch-project-behavior t)
+(map! "C-x b" #'persp-switch-to-buffer)
 (after! projectile
   (setq projectile-enable-caching nil)
   (setq projectile-sort-order 'recently-active))
