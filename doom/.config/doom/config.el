@@ -34,8 +34,6 @@
 ;; `load-theme' function. This is the default:
 (setq doom-theme 'catppuccin)
 
-(setq! package-native-compile t)
-
 (defun my/catppuccin-set-flavor (flavor cursor-color)
   (setq catppuccin-flavor flavor)
   (catppuccin-reload)
@@ -133,6 +131,69 @@
   (add-to-list 'lsp-language-id-configuration '("\\.tmpl\\'" . "html"))
   (add-to-list 'lsp-language-id-configuration '("\\.gotmpl\\'" . "html")))
 
+(defadvice! my/lsp-rename-file-from-any-buffer-a (fn old-func old-name new-name &rest args)
+  :around #'lsp--on-rename-file
+  (if-let* (((null (lsp-workspaces)))
+            (workspace (lsp-find-workspace 'ts-ls old-name)))
+      (with-lsp-workspace workspace
+        (apply fn old-func old-name new-name args))
+    (apply fn old-func old-name new-name args)))
+
+(defun my/lsp-update-imports-after-move (old new)
+  (interactive
+   (let ((new (read-file-name "New path: " nil nil t)))
+     (list (read-file-name "Old path: " (file-name-directory new) nil nil
+                           (file-name-nondirectory (directory-file-name new)))
+           new)))
+  (let ((workspace (or (lsp-find-workspace 'ts-ls new)
+                       (user-error "No ts-ls workspace for %s" new))))
+    (with-lsp-workspace workspace
+      (when-let* ((edits (lsp-request
+                          "workspace/willRenameFiles"
+                          (lsp-make-rename-files-params
+                           :files (vector (lsp-make-file-rename
+                                           :oldUri (lsp--path-to-uri (expand-file-name old))
+                                           :newUri (lsp--path-to-uri (expand-file-name new))))))))
+        (lsp--apply-workspace-edit edits 'rename-file)))))
+
+(defun my/lsp-workspace-edit-files (edit)
+  (let (files)
+    (when-let* ((changes (lsp-get edit :changes)))
+      (lsp-map (lambda (uri _) (push (lsp--uri-to-path uri) files)) changes))
+    (seq-doseq (change (lsp-get edit :documentChanges))
+      (when-let* ((doc (lsp-get change :textDocument)))
+        (push (lsp--uri-to-path (lsp-get doc :uri)) files)))
+    (delete-dups files)))
+
+(defun my/save-and-kill-buffer (buf)
+  (with-current-buffer buf
+    (if (bound-and-true-p apheleia-mode)
+        (progn
+          (add-hook 'apheleia-post-format-hook
+                    (lambda () (run-at-time 0 nil #'kill-buffer buf))
+                    nil t)
+          (save-buffer))
+      (save-buffer)
+      (kill-buffer buf))))
+
+(defadvice! my/lsp-save-rename-edits-a (fn edit &optional operation)
+  :around #'lsp--apply-workspace-edit
+  (if (not (eq operation 'rename-file))
+      (funcall fn edit operation)
+    (let* ((files (my/lsp-workspace-edit-files edit))
+           (open (delq nil (mapcar #'get-file-buffer files)))
+           (dirty (seq-filter #'buffer-modified-p open)))
+      (funcall fn edit operation)
+      (dolist (file files)
+        (when-let* ((buf (get-file-buffer file))
+                    ((not (memq buf dirty))))
+          (if (memq buf open)
+              (with-current-buffer buf (save-buffer))
+            (my/save-and-kill-buffer buf))))
+      (when dirty
+        (message "Imports updated but not saved, these had unsaved changes: %s"
+                 (mapconcat #'buffer-name dirty ", "))))))
+
 ;; show documentation on hover
 (after! lsp-ui
   (setq lsp-ui-doc-enable t)
@@ -155,7 +216,7 @@
 (after! ws-butler
   (setq ws-butler-keep-whitespace-before-point nil))
 
-(defconst my/ghostel-popup-regexp "^\\*\\(?:ghostel\\|doom:ghostel-popup\\)")
+(defconst my/ghostel-popup-regexp "^\\*\\(?:ghostel\\|doom:ghostel-popup\\|[^*]+-ghostel\\*\\)")
 (defconst my/agent-shell-condition '(derived-mode . agent-shell-mode))
 (defconst my/sidebar-width 85)
 (defconst my/sidebar-wide-width 125)
@@ -218,40 +279,9 @@
 
 (map! :leader "o L" #'my/toggle-sidebar-layout)
 
-(defun my/ghostel-buffer-suffix ()
-  (format "%s<%s>"
-          (or (doom-project-name)
-              (file-name-nondirectory (directory-file-name default-directory)))
-          (if (bound-and-true-p persp-mode)
-              (safe-persp-name (get-current-persp))
-            "main")))
-
-(defun my/ghostel-buffer-name (&optional index)
-  (format "*doom:ghostel-popup%s:%s*"
-          (if index (format "-%d" index) "")
-          (my/ghostel-buffer-suffix)))
-
-(defun my/ghostel-project-buffers ()
-  (let ((re (format "\\`\\*doom:ghostel-popup\\(?:-[0-9]+\\)?:%s\\*\\'"
-                    (regexp-quote (my/ghostel-buffer-suffix)))))
-    (cl-remove-if-not (lambda (buf) (string-match-p re (buffer-name buf)))
-                      (buffer-list))))
-
-(defun my/ghostel-new ()
-  (interactive)
-  (require 'ghostel)
-  (let* ((default-directory (or (doom-project-root) default-directory))
-         (ghostel-buffer-name
-          (cl-loop for i from 1
-                   for name = (my/ghostel-buffer-name (unless (= i 1) i))
-                   unless (get-buffer name) return name))
-         (ghostel-buffer-name-function nil))
-    (with-current-buffer (ghostel)
-      (setq-local ghostel-buffer-name-function nil)
-      (current-buffer))))
-
 (after! ghostel
-  (setq ghostel-enable-osc52 t)
+  (setq ghostel-enable-osc52 t
+        ghostel-project-buffer-scope 'identity)
   (my/apply-sidebar-popup-rules my/sidebar-layout)
   (map! :map ghostel-mode-map
         :i "<M-backspace>" (lambda () (interactive) (ghostel-send-key "backspace" "alt"))
@@ -263,7 +293,7 @@
         "C-c <escape>" (lambda () (interactive) (ghostel-send-key "escape"))
         :i "S-<return>" (lambda () (interactive) (ghostel-send-key "return" "shift"))))
 
-(map! :leader "o T"   #'my/ghostel-new)
+(map! :leader "o T" #'ghostel-project-new)
 
 (defun my/agent-shell-project-buffer ()
   (when (and (featurep 'agent-shell)
@@ -273,12 +303,12 @@
 (defun my/open-sidebars ()
   (interactive)
   (require 'treemacs)
-  (let ((ghostel-bufs (my/ghostel-project-buffers))
+  (let ((ghostel-bufs (ghostel-project-buffer-list))
         (agent-buf (my/agent-shell-project-buffer)))
     (unless (eq (treemacs-current-visibility) 'visible)
       (save-selected-window (+treemacs/toggle)))
     (cond ((null ghostel-bufs)
-           (save-selected-window (my/ghostel-new)))
+           (save-selected-window (ghostel-project-new)))
           ((not (cl-some #'get-buffer-window ghostel-bufs))
            (save-selected-window (display-buffer (car ghostel-bufs)))))
     (when (and agent-buf (not (get-buffer-window agent-buf)))
@@ -346,7 +376,9 @@
 
   :config
   (setq agent-shell-anthropic-claude-environment
-        (agent-shell-make-environment-variables :inherit-env t))
+        (agent-shell-make-environment-variables
+         "CLAUDE_CODE_EXECUTABLE" (expand-file-name "~/.local/bin/claude")
+         :inherit-env t))
 
   (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
   (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
@@ -354,10 +386,7 @@
   (evil-define-key 'insert agent-shell-mode-map (kbd "<up>") nil)
   (evil-define-key 'insert agent-shell-mode-map (kbd "<down>") nil)
 
-  (add-hook! 'diff-mode-hook
-    (defun my/agent-shell-diff-emacs-state-h ()
-      (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
-        (evil-emacs-state)))))
+  (set-evil-initial-state! 'agent-shell-diff-mode 'emacs))
 
 ;; python config
 (after! python
@@ -367,7 +396,6 @@
 
 (setq completion-ignore-case t)
 (setq read-buffer-completion-ignore-case t)
-(setq read-file-name-completion-ignore-case t)
 
 ;; vue config
 (after! lsp-volar
@@ -426,9 +454,6 @@
 (after! js
   (setq js-indent-level 2))
 
-(after! typescript-ts-mode
-  (setq typescript-ts-mode-indent-offset 2))
-
 ;; git
 (map! :leader
       "g d" #'magit-diff-buffer-file)
@@ -469,81 +494,21 @@
               (root (or (locate-dominating-file file ".git") dir)))
     (string-prefix-p (expand-file-name root) (expand-file-name dir))))
 
-(defun my/eslint-executable (dir)
-  "Return the eslint binary governing DIR, preferring the project's own."
-  (or (when-let* ((bin-dir (locate-dominating-file
-                            (file-name-as-directory dir)
-                            (lambda (d)
-                              (file-executable-p
-                               (expand-file-name "node_modules/.bin/eslint" d))))))
-        (expand-file-name "node_modules/.bin/eslint" bin-dir))
-      (executable-find "eslint")))
-
-(defun my/apheleia-eslint--finish (proc output errors scratch callback)
-  (let ((status (process-exit-status proc))
-        (text (with-current-buffer output (buffer-string))))
-    (if (> status 1)
-        (funcall callback (cons 'error (string-trim
-                                        (concat (with-current-buffer errors (buffer-string))
-                                                text))))
-      (condition-case err
-          (let ((fixed (alist-get 'output
-                                  (car (json-parse-string text
-                                                          :object-type 'alist
-                                                          :array-type 'list)))))
-            (when fixed
-              (with-current-buffer scratch
-                (erase-buffer)
-                (insert fixed)))
-            (funcall callback nil))
-        (error (funcall callback (cons 'error (error-message-string err))))))))
-
-(cl-defun my/apheleia-format-with-eslint (&key buffer scratch callback &allow-other-keys)
-  (let* ((file (buffer-file-name (or (buffer-base-buffer buffer) buffer)))
-         (dir (my/eslint-project-dir file))
-         (eslint (and dir (my/eslint-executable dir))))
-    (if (not eslint)
-        (funcall callback (cons 'error (format "No eslint found for %s" file)))
-      (let* ((output (generate-new-buffer " *apheleia-eslint-output*"))
-             (errors (generate-new-buffer " *apheleia-eslint-errors*"))
-             (default-directory dir)
-             (proc (make-process
-                    :name "apheleia-eslint"
-                    :buffer output
-                    :stderr errors
-                    :noquery t
-                    :connection-type 'pipe
-                    :command (list eslint "--stdin" "--stdin-filename" file
-                                   "--fix-dry-run" "--no-warn-ignored"
-                                   "--format" "json")
-                    :sentinel
-                    (lambda (proc _event)
-                      (unless (process-live-p proc)
-                        (unwind-protect
-                            (my/apheleia-eslint--finish proc output errors scratch callback)
-                          (kill-buffer output)
-                          (kill-buffer errors)))))))
-        (let ((stderr-proc (get-buffer-process errors)))
-          (set-process-sentinel stderr-proc #'ignore)
-          (set-process-query-on-exit-flag stderr-proc nil))
-        (process-send-string proc (with-current-buffer scratch (buffer-string)))
-        (process-send-eof proc)))))
-
-(defun my/choose-apheleia-formatter ()
-  "Pick a formatter apheleia's own mode-alist would get wrong.
+(defun my/use-eslint-fix-on-save-h ()
+  "Let lsp-eslint fix on save in ESLint-only projects, instead of apheleia.
 Projects with a Prettier config keep Prettier, since their ESLint config
 almost always disables formatting rules."
-  (when (and (bound-and-true-p apheleia-mode) buffer-file-name)
-    (cond ((string-match-p "\\.\\(?:go\\)?tmpl\\'" buffer-file-name)
-           (setq-local +format-with 'gotmplfmt))
-          ((and (string-match-p "\\.\\(?:[cm]?[jt]sx?\\|vue\\)\\'" buffer-file-name)
-                (my/eslint-project-dir buffer-file-name)
-                (not (my/prettier-project-p buffer-file-name)))
-           (setq-local +format-with 'eslint)))))
+  (when (and (bound-and-true-p apheleia-mode)
+             buffer-file-name
+             (string-match-p "\\.\\(?:[cm]?[jt]sx?\\|vue\\)\\'" buffer-file-name)
+             (my/eslint-project-dir buffer-file-name)
+             (not (my/prettier-project-p buffer-file-name)))
+    (setq-local lsp-eslint-auto-fix-on-save t)
+    (apheleia-mode -1)))
 
 (after! apheleia-formatters
-  (setf (alist-get 'eslint apheleia-formatters) #'my/apheleia-format-with-eslint
-        (alist-get 'gotmplfmt apheleia-formatters) '("gotmplfmt")
+  (push '("\\.\\(?:go\\)?tmpl\\'" . gotmplfmt) apheleia-mode-alist)
+  (setf (alist-get 'gotmplfmt apheleia-formatters) '("gotmplfmt")
         (alist-get 'python-mode apheleia-mode-alist) 'ruff
         (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff
         (alist-get 'terraform-mode apheleia-mode-alist) 'terraform))
@@ -551,4 +516,4 @@ almost always disables formatting rules."
 (setq +format-on-save-disabled-modes
       (delq 'sql-mode +format-on-save-disabled-modes))
 
-(add-hook 'apheleia-mode-hook #'my/choose-apheleia-formatter)
+(add-hook 'apheleia-mode-hook #'my/use-eslint-fix-on-save-h)
