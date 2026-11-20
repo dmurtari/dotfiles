@@ -128,6 +128,7 @@
   (setq lsp-headerline-breadcrumb-icons-enable nil)
   (setq lsp-completion-filter-on-incomplete nil)
   (setq lsp-eslint-run "onSave")
+  (setq lsp-clients-typescript-preferences '(:importModuleSpecifierPreference "non-relative"))
   (add-to-list 'lsp-language-id-configuration '("\\.tmpl\\'" . "html"))
   (add-to-list 'lsp-language-id-configuration '("\\.gotmpl\\'" . "html")))
 
