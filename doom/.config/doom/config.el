@@ -195,10 +195,10 @@
         (message "Imports updated but not saved, these had unsaved changes: %s"
                  (mapconcat #'buffer-name dirty ", "))))))
 
-;; show documentation on hover
+;; show documentation on demand
 (after! lsp-ui
   (setq lsp-ui-doc-enable t)
-  (setq lsp-ui-doc-show-with-cursor t)
+  (setq lsp-ui-doc-show-with-cursor nil)
   (setq lsp-ui-doc-position 'at-point)
   (setq lsp-ui-doc-delay 0.5))
 
