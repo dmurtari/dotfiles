@@ -61,3 +61,5 @@
 
 (package! catppuccin-theme)
 (package! auto-dark)
+
+(package! json5-ts-mode)

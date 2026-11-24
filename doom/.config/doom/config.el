@@ -132,6 +132,23 @@
   (add-to-list 'lsp-language-id-configuration '("\\.tmpl\\'" . "html"))
   (add-to-list 'lsp-language-id-configuration '("\\.gotmpl\\'" . "html")))
 
+(after! lsp-mode
+  (lsp-register-client
+   (make-lsp-client
+    :new-connection (lsp-stdio-connection '("actions-languageserver" "--stdio"))
+    :activation-fn (lambda (file _mode)
+                     (and file (string-match-p "/\\.github/workflows/[^/]+\\.ya?ml\\'" file)))
+    :priority 1
+    :server-id 'actions-ls
+    :initialization-options
+    (lambda ()
+      (when-let* ((token (ignore-errors (car (process-lines "gh" "auth" "token")))))
+        (list :sessionToken token))))))
+
+(add-hook! 'lsp-diagnostics-mode-hook
+  (unless (memq 'yaml-actionlint (flatten-tree (get 'lsp 'flycheck-next-checkers)))
+    (flycheck-add-next-checker 'lsp 'yaml-actionlint)))
+
 (defadvice! my/lsp-rename-file-from-any-buffer-a (fn old-func old-name new-name &rest args)
   :around #'lsp--on-rename-file
   (if-let* (((null (lsp-workspaces)))
@@ -441,6 +458,12 @@
 (add-to-list 'auto-mode-alist '("\\.tmpl\\'" . web-mode))
 (add-to-list 'auto-mode-alist '("\\.gotmpl\\'" . web-mode))
 
+(use-package! json5-ts-mode
+  :mode "\\.json5\\'"
+  :init
+  (set-tree-sitter! nil 'json5-ts-mode
+    '((json5 :url "https://github.com/Joakker/tree-sitter-json5"))))
+
 (after! web-mode
   (setq web-mode-code-indent-offset 2
         web-mode-css-indent-offset 2
@@ -512,7 +535,8 @@ almost always disables formatting rules."
   (setf (alist-get 'gotmplfmt apheleia-formatters) '("gotmplfmt")
         (alist-get 'python-mode apheleia-mode-alist) 'ruff
         (alist-get 'python-ts-mode apheleia-mode-alist) 'ruff
-        (alist-get 'terraform-mode apheleia-mode-alist) 'terraform))
+        (alist-get 'terraform-mode apheleia-mode-alist) 'terraform
+        (alist-get 'json5-ts-mode apheleia-mode-alist) 'prettier))
 
 (setq +format-on-save-disabled-modes
       (delq 'sql-mode +format-on-save-disabled-modes))
