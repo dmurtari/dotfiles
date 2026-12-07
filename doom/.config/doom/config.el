@@ -482,6 +482,12 @@
 (map! :leader
       "g d" #'magit-diff-buffer-file)
 
+(after! evil-snipe
+  (setq minor-mode-map-alist
+        (assq-delete-all 'evil-snipe-mode
+                         (assq-delete-all 'evil-snipe-override-mode
+                                          minor-mode-map-alist))))
+
 ;; formatting
 (defconst my/eslint-flat-config-files
   '("eslint.config.js" "eslint.config.mjs" "eslint.config.cjs"
